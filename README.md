@@ -22,7 +22,15 @@ cd hello
 ash run
 ```
 
-Derselbe Befehl aktualisiert ash auf die neueste Version.
+**Aktualisieren:**
+
+```sh
+ash update          # neueste Version
+ash update 0.2.0    # genau diese Version, auch eine ältere
+```
+
+ash 0.1.0 kennt `ash update` noch nicht: dort den Installationsbefehl von oben
+noch einmal ausführen.
 
 `ash run` braucht keine weiteren Programme. Für `ash build` muss ein Linker
 installiert sein; fehlt er, nennt ash den passenden Befehl.

@@ -4,6 +4,7 @@
 # $env:ASH_VERSION = "0.1.0"   install this version instead of the newest
 # $env:ASH_HOME = "C:\ash"     where to install
 # $env:ASH_DOWNLOAD = "<url>"  folder to download from (for tests)
+# $env:ASH_UPDATE = "0.1.0"    set by `ash update`: the version installed now
 #
 # In a function, so that nothing here changes the terminal it runs in.
 # Only ASCII characters: Windows PowerShell 5 reads other ones wrongly.
@@ -34,10 +35,30 @@ function Install-Ash {
     New-Item -ItemType Directory -Path $temp | Out-Null
 
     try {
+        if ($env:ASH_UPDATE -and -not $env:ASH_VERSION) {
+            $newest = Join-Path $temp "VERSION"
+            try {
+                Invoke-WebRequest "$url/VERSION" -OutFile $newest -UseBasicParsing
+            } catch {
+                throw "could not find out the newest version of ash: $($_.Exception.Message)"
+            }
+            if ((Get-Content -Raw $newest).Trim() -eq $env:ASH_UPDATE) {
+                Write-Host "ash $env:ASH_UPDATE is already the newest version"
+                return
+            }
+        }
+
         Write-Host "Downloading ash ..."
         $archive = Join-Path $temp "$name.zip"
         $sums = Join-Path $temp "SHA256SUMS"
-        Invoke-WebRequest "$url/$name.zip" -OutFile $archive -UseBasicParsing
+        try {
+            Invoke-WebRequest "$url/$name.zip" -OutFile $archive -UseBasicParsing
+        } catch {
+            if ($env:ASH_VERSION) {
+                throw "could not download ash $($env:ASH_VERSION -replace '^v', ''); all versions: https://github.com/$repository/releases"
+            }
+            throw "could not download $url/$name.zip: $($_.Exception.Message)"
+        }
         Invoke-WebRequest "$url/SHA256SUMS" -OutFile $sums -UseBasicParsing
 
         $expected = Get-Content $sums |
@@ -70,6 +91,11 @@ function Install-Ash {
         Copy-Item (Join-Path $new "LICENSE"), (Join-Path $new "THIRD-PARTY-LICENSES.txt") $folder -Force
     } finally {
         Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    if ($env:ASH_UPDATE) {
+        Write-Host "Installed $version (before: ash $env:ASH_UPDATE)"
+        return
     }
 
     # For new terminals, and for this one.

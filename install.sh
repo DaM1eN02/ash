@@ -5,6 +5,7 @@
 # ASH_VERSION=0.1.0   install this version instead of the newest
 # ASH_HOME=~/.ash     where to install
 # ASH_DOWNLOAD=<url>  folder to download from (for tests)
+# ASH_UPDATE=0.1.0    set by `ash update`: the version that is installed now
 #
 # Everything is in functions, so that nothing runs if the download of this
 # script breaks off in the middle.
@@ -79,8 +80,21 @@ main() {
     trap 'rm -rf "$temp"' EXIT
     trap 'exit 1' INT TERM
 
+    if [ -n "${ASH_UPDATE:-}" ] && [ -z "${ASH_VERSION:-}" ]; then
+        download "$url/VERSION" "$temp/VERSION" "$quiet" || fail "could not find out the newest version of ash"
+        if [ "$(cat "$temp/VERSION")" = "$ASH_UPDATE" ]; then
+            echo "ash $ASH_UPDATE is already the newest version"
+            exit 0
+        fi
+    fi
+
     echo "Downloading ash …"
-    download "$url/$name.tar.gz" "$temp/$name.tar.gz" "$loud" || fail "could not download $url/$name.tar.gz"
+    if ! download "$url/$name.tar.gz" "$temp/$name.tar.gz" "$loud"; then
+        if [ -n "${ASH_VERSION:-}" ]; then
+            fail "could not download ash ${ASH_VERSION#v}; all versions: https://github.com/$REPOSITORY/releases"
+        fi
+        fail "could not download $url/$name.tar.gz"
+    fi
     download "$url/SHA256SUMS" "$temp/SHA256SUMS" "$quiet" || fail "could not download $url/SHA256SUMS"
 
     expected="$(awk -v file="$name.tar.gz" '$2 == file || $2 == "*" file { print $1 }' "$temp/SHA256SUMS")"
@@ -105,6 +119,10 @@ main() {
     cp "$temp/$name/ash" "$folder/bin/ash.new"
     mv -f "$folder/bin/ash.new" "$folder/bin/ash"
 
+    if [ -n "${ASH_UPDATE:-}" ]; then
+        echo "Installed $version (before: ash $ASH_UPDATE)"
+        exit 0
+    fi
     echo "Installed $version in $folder/bin"
     case ":$PATH:" in
         *":$folder/bin:"*) ;;
