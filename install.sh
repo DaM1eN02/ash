@@ -43,13 +43,14 @@ add_to_path() {
 main() {
     case "$(uname -s)-$(uname -m)" in
         Linux-x86_64 | Linux-amd64) name="ash-linux-x64" ;;
+        Linux-aarch64 | Linux-arm64) name="ash-linux-arm64" ;;
         Darwin-arm64) name="ash-macos-arm64" ;;
         Darwin-x86_64)
             # A terminal under Rosetta says x86_64 on an Apple processor.
             if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = 1 ]; then
                 name="ash-macos-arm64"
             else
-                fail "ash is not available for Macs with an Intel processor yet"
+                name="ash-macos-x64"
             fi
             ;;
         *) fail "ash is not available for $(uname -s) on $(uname -m) yet" ;;

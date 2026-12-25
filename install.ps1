@@ -21,6 +21,7 @@ function Install-Ash {
     }
 
     $repository = "DaM1eN02/ash"
+    # Windows on ARM runs it, too.
     $name = "ash-windows-x64"
     if ($env:ASH_DOWNLOAD) {
         $url = $env:ASH_DOWNLOAD
