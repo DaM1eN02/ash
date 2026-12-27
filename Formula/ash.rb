@@ -1,27 +1,27 @@
 class Ash < Formula
   desc "Programming language for scripts, apps and websites"
   homepage "https://github.com/DaM1eN02/ash"
-  version "0.3.0"
+  version "0.4.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/DaM1eN02/ash/releases/download/v0.3.0/ash-macos-arm64.tar.gz"
-      sha256 "4ee05066ff8e64b9c752fa72bc5adb6c68cfb671260f14ab46291df31f26152b"
+      url "https://github.com/DaM1eN02/ash/releases/download/v0.4.0/ash-macos-arm64.tar.gz"
+      sha256 "240bf751ffd8dd72fc6824df00a212f7e2f4129edcd72af3cdc92885a1bdcaea"
     end
     on_intel do
-      url "https://github.com/DaM1eN02/ash/releases/download/v0.3.0/ash-macos-x64.tar.gz"
-      sha256 "8a527e837ac88cf4fe6bc1c515bd90f4c5559326647f3170fb0856c371a75718"
+      url "https://github.com/DaM1eN02/ash/releases/download/v0.4.0/ash-macos-x64.tar.gz"
+      sha256 "3b900b43f89f842ab3b72255ffd260c6edc0aeece95f910c944af3e2d0f5ea68"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/DaM1eN02/ash/releases/download/v0.3.0/ash-linux-arm64.tar.gz"
-      sha256 "36384b30f1491987ba65b1ee5766010e3dcb2e8be2f8afe8cdd342e24082cb3a"
+      url "https://github.com/DaM1eN02/ash/releases/download/v0.4.0/ash-linux-arm64.tar.gz"
+      sha256 "e44b859bc8783d6d71955db9b49c92bc2f361fba2547d28732981ed4cf3d95a5"
     end
     on_intel do
-      url "https://github.com/DaM1eN02/ash/releases/download/v0.3.0/ash-linux-x64.tar.gz"
-      sha256 "18a4502c9b454839225992ac59dcee7aae6e062b79e0ba96a0e0dbe4ef3eb131"
+      url "https://github.com/DaM1eN02/ash/releases/download/v0.4.0/ash-linux-x64.tar.gz"
+      sha256 "8d2148b68f82fef62fb2d0a75c957e5b7a152c7251cad7f20e938ac620897778"
     end
   end
 
