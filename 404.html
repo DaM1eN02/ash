@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ash</title>
+<link rel="icon" href="data:,">
+<style>:root {
+  --ash-background: #f5f6f7; --ash-surface: #ffffff; --ash-text: #1d2d3e; --ash-muted: #556b82;
+  --ash-accent: #0064d9; --ash-accent-text: #ffffff; --ash-border: #d9dde3;
+  --ash-success: #188918; --ash-warning: #c35500; --ash-error: #d20a0a;
+  --ash-radius: 8px; --ash-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ash-shadow-small: 0 1px 4px rgba(0,0,0,.18); --ash-shadow-medium: 0 4px 14px rgba(0,0,0,.18); --ash-shadow-large: 0 12px 36px rgba(0,0,0,.24);
+  --ash-code-keyword: #8a3ab9; --ash-code-type: #00706b; --ash-code-function: #0057b8; --ash-code-text: #a33a00; --ash-code-number: #1a7a1a; --ash-code-name: #0a5a7a;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ash-background: #12171c; --ash-surface: #1d232a; --ash-text: #eaecee; --ash-muted: #a9b4be;
+    --ash-accent: #4db1ff; --ash-accent-text: #0a1520; --ash-border: #354a5f;
+    --ash-success: #5dc122; --ash-warning: #ff8a3d; --ash-error: #ff6a6a;
+    --ash-code-keyword: #d39bf5; --ash-code-type: #5fd4c4; --ash-code-function: #7cc0ff; --ash-code-text: #f5a97f; --ash-code-number: #a6da95; --ash-code-name: #9cdcfe;
+  }
+}
+* { box-sizing: border-box; }
+/* A place that a link leads to does not stick to the edge. */
+[id] { scroll-margin-top: 1.5rem; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ash-background); color: var(--ash-text); font: 16px/1.5 var(--ash-font); }
+.ash-page { width: 100%; height: 100%; min-height: min-content; overflow-x: clip; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.ash-title { margin: 0; line-height: 1.2; font-weight: 700; }
+:where(h1).ash-title { font-size: 2rem; } :where(h2).ash-title { font-size: 1.5rem; } :where(h3).ash-title { font-size: 1.2rem; }
+.ash-text { margin: 0; white-space: pre-line; }
+.ash-text strong { font-weight: 700; }
+.ash-list { margin: .5em 0; padding-left: 1.5em; }
+.ash-list li + li { margin-top: .25em; }
+.ash-code-word { font: .9em ui-monospace, Consolas, Menlo, monospace; padding: .1em .35em; border-radius: 4px;
+  background: color-mix(in srgb, var(--ash-muted) 18%, transparent); overflow-wrap: anywhere; }
+.ash-code { position: relative; max-width: 100%; border: 1px solid var(--ash-border); border-radius: var(--ash-radius); background: var(--ash-surface); color: var(--ash-text); }
+.ash-code pre { margin: 0; padding: .875rem 1rem; overflow-x: auto; font: .875em/1.6 ui-monospace, Consolas, Menlo, monospace; tab-size: 4; }
+.ash-code code { font: inherit; }
+.ash-copy { position: absolute; top: .5rem; right: .5rem; width: 2rem; height: 2rem; padding: .4rem; border: 1px solid var(--ash-border); border-radius: 6px;
+  background: var(--ash-surface); color: var(--ash-muted); cursor: pointer; opacity: 0; transition: opacity .15s; }
+.ash-code:hover .ash-copy, .ash-copy:focus-visible, .ash-copy[data-done] { opacity: 1; } @media (hover: none) { .ash-copy { opacity: 1; } }
+.ash-copy:hover { color: var(--ash-accent); border-color: var(--ash-accent); } .ash-copy[data-done] { color: var(--ash-success); }
+.ash-copy svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ash-c-k { color: var(--ash-code-keyword); } .ash-c-t { color: var(--ash-code-type); } .ash-c-f { color: var(--ash-code-function); }
+.ash-c-s { color: var(--ash-code-text); } .ash-c-n { color: var(--ash-code-number); } .ash-c-p { color: var(--ash-code-name); }
+.ash-c-c { color: var(--ash-muted); font-style: italic; }
+.ash-state-muted { color: var(--ash-ink-muted, var(--ash-muted)); } .ash-state-success { color: var(--ash-success); }
+.ash-state-warning { color: var(--ash-warning); } .ash-state-error { color: var(--ash-error); }
+.ash-button { font: inherit; font-weight: 600; padding: .5rem 1rem; border-radius: var(--ash-radius); cursor: pointer;
+  border: 1px solid var(--ash-border); background: var(--ash-surface); color: var(--ash-accent); }
+.ash-button:hover { border-color: var(--ash-accent); background: color-mix(in srgb, var(--ash-accent) 8%, var(--ash-surface)); }
+.ash-button:active { background: color-mix(in srgb, var(--ash-accent) 20%, var(--ash-surface)); }
+.ash-button-emphasized { background: var(--ash-accent); color: var(--ash-accent-text); border-color: var(--ash-accent); }
+.ash-button-emphasized:hover { background: color-mix(in srgb, var(--ash-text) 8%, var(--ash-accent)); }
+.ash-button-emphasized:active { background: color-mix(in srgb, var(--ash-text) 20%, var(--ash-accent)); }
+.ash-button-transparent { color: var(--ash-ink, var(--ash-accent)); }
+.ash-button-transparent, .ash-button-transparent:hover { background: transparent; border-color: transparent; }
+.ash-button-transparent:hover { background: color-mix(in srgb, var(--ash-accent) 8%, transparent); }
+.ash-button-transparent:active { background: color-mix(in srgb, var(--ash-accent) 20%, transparent); }
+.ash-button-negative { color: var(--ash-error); }
+.ash-button-negative:hover { border-color: var(--ash-error); background: color-mix(in srgb, var(--ash-error) 8%, var(--ash-surface)); }
+.ash-button-negative:active { background: color-mix(in srgb, var(--ash-error) 20%, var(--ash-surface)); }
+.ash-field { display: flex; flex-direction: column; gap: .25rem; width: 16rem; max-width: 100%; }
+.ash-label { font-size: .875em; color: var(--ash-ink-muted, var(--ash-muted)); }
+.ash-input { width: 100%; font: inherit; color: var(--ash-text); padding: .5rem .75rem; border-radius: var(--ash-radius);
+  border: 1px solid var(--ash-border); background: var(--ash-surface); }
+.ash-input:focus { outline: 2px solid var(--ash-accent); outline-offset: -2px; }
+.ash-input::-webkit-datetime-edit, .ash-input::-webkit-calendar-picker-indicator { padding-top: 0; padding-bottom: 0; line-height: 1.5; }
+.ash-input[type="date"], .ash-input[type="time"], .ash-input[type="datetime-local"] { height: calc(1.5em + 1rem + 2px); }
+.ash-select { appearance: none; padding-right: 2.25rem; cursor: pointer; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ash-muted) 50%), linear-gradient(-45deg, transparent 50%, var(--ash-muted) 50%);
+  background-size: 6px 6px; background-position: right 17px center, right 11px center; background-repeat: no-repeat; }
+.ash-select-images { position: relative; display: block; }
+.ash-select-image { position: absolute; left: calc(.75rem + 1px); top: 50%; width: 24px; height: 24px; transform: translateY(-50%); object-fit: contain; pointer-events: none; }
+.ash-select-image:not([src]) { display: none; } .ash-select-image[src] + .ash-select { padding-left: calc(.75rem + 32px); }
+.ash-options { position: fixed; z-index: 10; box-sizing: border-box; overflow-y: auto; padding: 4px; border: 1px solid var(--ash-border); border-radius: var(--ash-radius);
+  background: var(--ash-surface); box-shadow: var(--ash-shadow-medium); }
+.ash-options > div { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.ash-options > [data-marked] { background: color-mix(in srgb, var(--ash-accent) 16%, transparent); }
+.ash-options > [data-chosen] { color: var(--ash-accent); font-weight: 600; }
+.ash-options img { width: 24px; height: 24px; object-fit: contain; }
+.ash-select option { background: var(--ash-surface); color: var(--ash-text); }
+.ash-check { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; cursor: pointer; }
+.ash-check input { appearance: none; flex: none; position: relative; margin: 0; cursor: pointer; background: var(--ash-surface);
+  border: 1px solid var(--ash-muted); transition: background-color .15s, border-color .15s; }
+.ash-check input:checked { background: var(--ash-accent); border-color: var(--ash-accent); }
+.ash-check input:focus-visible { outline: 2px solid var(--ash-accent); outline-offset: 2px; }
+.ash-checkbox { width: 20px; height: 20px; border-radius: 5px; }
+.ash-checkbox:checked::before { content: ""; position: absolute; inset: 3px; background: var(--ash-accent-text);
+  clip-path: polygon(14% 47%, 3% 59%, 39% 92%, 98% 22%, 86% 11%, 38% 69%); }
+.ash-switch { width: 40px; height: 24px; border-radius: 12px; }
+.ash-check .ash-switch:not(:checked) { background: var(--ash-muted); }
+.ash-switch::before { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--ash-surface); transition: transform .15s; }
+.ash-switch:checked::before { transform: translateX(16px); background: var(--ash-accent-text); }
+.ash-button-icon { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.ash-button:disabled { opacity: .45; pointer-events: none; }
+.ash-icon { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ash-button > .ash-icon { width: 1.25em; height: 1.25em; margin-block: .125em; }
+.ash-image { display: block; max-width: 100%; height: auto; object-fit: cover; }
+.ash-image-whole { object-fit: contain; } .ash-image-stretch { object-fit: fill; }
+.ash-link { color: var(--ash-ink, var(--ash-accent)); text-decoration: none; text-underline-offset: .2em; }
+/* Within a text the color alone does not tell links and words apart. */
+.ash-link:hover, .ash-text .ash-link { text-decoration: underline; }
+.ash-link:focus-visible { outline: 2px solid var(--ash-accent); outline-offset: 2px; border-radius: 2px; }
+.ash-box, .ash-part { display: flex; flex-direction: column; align-items: flex-start; }
+.ash-gap-none { gap: 0; } .ash-gap-small { gap: .5rem; } .ash-gap-medium { gap: 1rem; } .ash-gap-large { gap: 2rem; }
+.ash-table-scroll { max-width: 100%; min-height: fit-content; overflow-x: auto; }
+/* These have a background of their own, so the `color` around them ends here. */
+.ash-table, .ash-error { color: var(--ash-text); --ash-ink: initial; --ash-ink-muted: initial; }
+.ash-table { border-collapse: collapse; width: 100%; background: var(--ash-surface); border-radius: var(--ash-radius); }
+.ash-table th { text-align: left; font-size: .875em; color: var(--ash-ink-muted, var(--ash-muted)); font-weight: 600; }
+.ash-table th, .ash-table td { padding: .5rem .75rem; border-bottom: 1px solid var(--ash-border); vertical-align: middle; }
+.ash-cell-content { display: flex; flex-direction: column; align-items: flex-start; }
+.ash-table .ash-cell-center { text-align: center; } .ash-cell-center > .ash-cell-content { align-items: center; }
+.ash-table .ash-cell-right { text-align: right; } .ash-cell-right > .ash-cell-content { align-items: flex-end; }
+.ash-row-press { cursor: pointer; }
+.ash-row-press:hover { background: color-mix(in srgb, var(--ash-accent) 8%, transparent); }
+.ash-row-press:active { background: color-mix(in srgb, var(--ash-accent) 16%, transparent); }
+.ash-row-press:focus-visible { outline: 2px solid var(--ash-accent); outline-offset: -2px; }
+.ash-sort { all: unset; cursor: pointer; position: relative; }
+.ash-sort::after { content: "↑"; position: absolute; left: 100%; margin-left: .15em; opacity: 0; }
+.ash-sort:hover::after { opacity: .5; }
+.ash-sort-ascending::after, .ash-sort-descending::after { opacity: 1 !important; }
+.ash-sort-descending::after { content: "↓"; }
+.ash-sort:focus-visible { outline: 2px solid var(--ash-accent); outline-offset: 2px; }
+.ash-table:has(+ .ash-pager) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.ash-pager { position: sticky; left: 0; display: flex; align-items: center; justify-content: center; gap: .75rem; padding: .375rem;
+  background: var(--ash-surface); border-top: 1px solid var(--ash-border); border-radius: 0 0 var(--ash-radius) var(--ash-radius); }
+.ash-table tbody tr:last-child td { border-bottom: none; }
+.ash-problem { width: min(26.25rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 1.5rem; overflow: auto; text-align: center;
+  border: 1px solid var(--ash-border); border-radius: 1rem; background: var(--ash-surface); color: var(--ash-text); box-shadow: 0 12px 48px rgba(0,0,0,.35); }
+.ash-problem::backdrop { background: rgba(0,0,0,.45); }
+.ash-problem-sign { width: 3rem; height: 3rem; margin: 0 auto 1rem; border-radius: 50%; font: 700 1.625rem/3rem system-ui, sans-serif;
+  color: var(--ash-error); background: color-mix(in srgb, var(--ash-error) 14%, transparent); }
+.ash-problem-title { margin: 0 0 .5rem; font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.ash-problem-text { margin: 0 0 1.5rem; color: var(--ash-muted); line-height: 1.5; overflow-wrap: anywhere; }
+pre.ash-problem-text { white-space: pre-wrap; text-align: left; font: 14px/1.5 ui-monospace, Consolas, monospace; }
+.ash-problem .ash-button { width: 100%; }
+@media (prefers-reduced-motion: no-preference) { .ash-problem { animation: ash-problem .16s ease-out; } }
+@keyframes ash-problem { from { opacity: 0; transform: translateY(.5rem) scale(.98); } }
+main[data-ash-stopped] { opacity: .45; pointer-events: none; }
+.ash-error { margin: 0; padding: 1rem 1.25rem; border-radius: var(--ash-radius); background: var(--ash-surface);
+  border-left: 4px solid var(--ash-error); white-space: pre-wrap; font: 14px/1.5 ui-monospace, Consolas, monospace; max-width: 100%; overflow-x: auto; }
+/* The pages that ash shows by itself: no page here, something went wrong. */
+.ash-special { min-height: 100%; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem; padding: 2rem 1.25rem; text-align: center; }
+.ash-special-code { font-size: clamp(6rem, 24vw, 11rem); line-height: .9; font-weight: 800; letter-spacing: -.05em; margin: 0;
+  background: linear-gradient(160deg, var(--ash-accent), color-mix(in srgb, var(--ash-accent) 25%, var(--ash-background)));
+  -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; }
+.ash-special h1 { margin: 0; font-size: 1.6rem; line-height: 1.25; }
+.ash-special p { margin: 0; max-width: 34rem; color: var(--ash-muted); overflow-wrap: anywhere; }
+.ash-special code { font: .95em ui-monospace, Consolas, monospace; color: var(--ash-text); }
+.ash-special-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .75rem; }
+.ash-special-actions .ash-button { text-decoration: none; }
+.ash-special-more { width: 100%; max-width: 46rem; margin-top: 1rem; text-align: left; }
+.ash-special-more h2 { margin: 0 0 .5rem; font-size: .875rem; font-weight: 600; color: var(--ash-muted); }
+.ash-special-pages { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0; list-style: none; }
+.ash-special-pages a { display: block; padding: .3rem .7rem; border: 1px solid var(--ash-border); border-radius: 99px;
+  background: var(--ash-surface); color: var(--ash-accent); text-decoration: none; font: .9rem ui-monospace, Consolas, monospace; }
+.ash-special-pages a:hover { border-color: var(--ash-accent); }
+/* Until the rows of the visitor are there (see `page.js`). */
+@media (scripting: enabled) { main[data-ash-tables]:not([data-ash-ready]) { visibility: hidden; } }
+</style>
+</head>
+<body>
+<main class="ash-page"><div class="ash-special"><p class="ash-special-code" aria-hidden="true">404</p><h1>This page does not exist</h1><p>There is nothing at this address.</p><div class="ash-special-actions"></div></div></main>
+</body>
+</html>

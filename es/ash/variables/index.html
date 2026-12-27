@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables</title>
+<meta name="description" content="The documentation of ash, a readable language that becomes fast native programs, apps and websites.">
+<link rel="icon" href="../../../__ash/files/icon-ccebe974ce50731a.png">
+<style>:root {
+  --ash-background: #f5f6f7; --ash-surface: #ffffff; --ash-text: #1d2d3e; --ash-muted: #556b82;
+  --ash-accent: #0064d9; --ash-accent-text: #ffffff; --ash-border: #d9dde3;
+  --ash-success: #188918; --ash-warning: #c35500; --ash-error: #d20a0a;
+  --ash-radius: 8px; --ash-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ash-shadow-small: 0 1px 4px rgba(0,0,0,.18); --ash-shadow-medium: 0 4px 14px rgba(0,0,0,.18); --ash-shadow-large: 0 12px 36px rgba(0,0,0,.24);
+  --ash-code-keyword: #8a3ab9; --ash-code-type: #00706b; --ash-code-function: #0057b8; --ash-code-text: #a33a00; --ash-code-number: #1a7a1a; --ash-code-name: #0a5a7a;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ash-background: #12171c; --ash-surface: #1d232a; --ash-text: #eaecee; --ash-muted: #a9b4be;
+    --ash-accent: #4db1ff; --ash-accent-text: #0a1520; --ash-border: #354a5f;
+    --ash-success: #5dc122; --ash-warning: #ff8a3d; --ash-error: #ff6a6a;
+    --ash-code-keyword: #d39bf5; --ash-code-type: #5fd4c4; --ash-code-function: #7cc0ff; --ash-code-text: #f5a97f; --ash-code-number: #a6da95; --ash-code-name: #9cdcfe;
+  }
+}
+* { box-sizing: border-box; }
+/* A place that a link leads to does not stick to the edge. */
+[id] { scroll-margin-top: 1.5rem; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ash-background); color: var(--ash-text); font: 16px/1.5 var(--ash-font); }
+.ash-page { width: 100%; height: 100%; min-height: min-content; overflow-x: clip; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.ash-title { margin: 0; line-height: 1.2; font-weight: 700; }
+:where(h1).ash-title { font-size: 2rem; } :where(h2).ash-title { font-size: 1.5rem; } :where(h3).ash-title { font-size: 1.2rem; }
+.ash-text { margin: 0; white-space: pre-line; }
+.ash-text strong { font-weight: 700; }
+.ash-list { margin: .5em 0; padding-left: 1.5em; }
+.ash-list li + li { margin-top: .25em; }
+.ash-code-word { font: .9em ui-monospace, Consolas, Menlo, monospace; padding: .1em .35em; border-radius: 4px;
+  background: color-mix(in srgb, var(--ash-muted) 18%, transparent); overflow-wrap: anywhere; }
+.ash-code { position: relative; max-width: 100%; border: 1px solid var(--ash-border); border-radius: var(--ash-radius); background: var(--ash-surface); color: var(--ash-text); }
+.ash-code pre { margin: 0; padding: .875rem 1rem; overflow-x: auto; font: .875em/1.6 ui-monospace, Consolas, Menlo, monospace; tab-size: 4; }
+.ash-code code { font: inherit; }
+.ash-copy { position: absolute; top: .5rem; right: .5rem; width: 2rem; height: 2rem; padding: .4rem; border: 1px solid var(--ash-border); border-radius: 6px;
+  background: var(--ash-surface); color: var(--ash-muted); cursor: pointer; opacity: 0; transition: opacity .15s; }
+.ash-code:hover .ash-copy, .ash-copy:focus-visible, .ash-copy[data-done] { opacity: 1; } @media (hover: none) { .ash-copy { opacity: 1; } }
+.ash-copy:hover { color: var(--ash-accent); border-color: var(--ash-accent); } .ash-copy[data-done] { color: var(--ash-success); }
+.ash-copy svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ash-c-k { color: var(--ash-code-keyword); } .ash-c-t { color: var(--ash-code-type); } .ash-c-f { color: var(--ash-code-function); }
+.ash-c-s { color: var(--ash-code-text); } .ash-c-n { color: var(--ash-code-number); } .ash-c-p { color: var(--ash-code-name); }
+.ash-c-c { color: var(--ash-muted); font-style: italic; }
+.ash-state-muted { color: var(--ash-ink-muted, var(--ash-muted)); } .ash-state-success { color: var(--ash-success); }
+.ash-state-warning { color: var(--ash-warning); } .ash-state-error { color: var(--ash-error); }
+.ash-button { font: inherit; font-weight: 600; padding: .5rem 1rem; border-radius: var(--ash-radius); cursor: pointer;
+  border: 1px solid var(--ash-border); background: var(--ash-surface); color: var(--ash-accent); }
+.ash-button:hover { border-color: var(--ash-accent); background: color-mix(in srgb, var(--ash-accent) 8%, var(--ash-surface)); }
+.ash-button:active { background: color-mix(in srgb, var(--ash-accent) 20%, var(--ash-surface)); }
+.ash-button-emphasized { background: var(--ash-accent); color: var(--ash-accent-text); border-color: var(--ash-accent); }
+.ash-button-emphasized:hover { background: color-mix(in srgb, var(--ash-text) 8%, var(--ash-accent)); }
+.ash-button-emphasized:active { background: color-mix(in srgb, var(--ash-text) 20%, var(--ash-accent)); }
+.ash-button-transparent { color: var(--ash-ink, var(--ash-accent)); }
+.ash-button-transparent, .ash-button-transparent:hover { background: transparent; border-color: transparent; }
+.ash-button-transparent:hover { background: color-mix(in srgb, var(--ash-accent) 8%, transparent); }
+.ash-button-transparent:active { background: color-mix(in srgb, var(--ash-accent) 20%, transparent); }
+.ash-button-negative { color: var(--ash-error); }
+.ash-button-negative:hover { border-color: var(--ash-error); background: color-mix(in srgb, var(--ash-error) 8%, var(--ash-surface)); }
+.ash-button-negative:active { background: color-mix(in srgb, var(--ash-error) 20%, var(--ash-surface)); }
+.ash-field { display: flex; flex-direction: column; gap: .25rem; width: 16rem; max-width: 100%; }
+.ash-label { font-size: .875em; color: var(--ash-ink-muted, var(--ash-muted)); }
+.ash-input { width: 100%; font: inherit; color: var(--ash-text); padding: .5rem .75rem; border-radius: var(--ash-radius);
+  border: 1px solid var(--ash-border); background: var(--ash-surface); }
+.ash-input:focus { outline: 2px solid var(--ash-accent); outline-offset: -2px; }
+.ash-input::-webkit-datetime-edit, .ash-input::-webkit-calendar-picker-indicator { padding-top: 0; padding-bottom: 0; line-height: 1.5; }
+.ash-input[type="date"], .ash-input[type="time"], .ash-input[type="datetime-local"] { height: calc(1.5em + 1rem + 2px); }
+.ash-select { appearance: none; padding-right: 2.25rem; cursor: pointer; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ash-muted) 50%), linear-gradient(-45deg, transparent 50%, var(--ash-muted) 50%);
+  background-size: 6px 6px; background-position: right 17px center, right 11px center; background-repeat: no-repeat; }
+.ash-select-images { position: relative; display: block; }
+.ash-select-image { position: absolute; left: calc(.75rem + 1px); top: 50%; width: 24px; height: 24px; transform: translateY(-50%); object-fit: contain; pointer-events: none; }
+.ash-select-image:not([src]) { display: none; } .ash-select-image[src] + .ash-select { padding-left: calc(.75rem + 32px); }
+.ash-options { position: fixed; z-index: 10; box-sizing: border-box; overflow-y: auto; padding: 4px; border: 1px solid var(--ash-border); border-radius: var(--ash-radius);
+  background: var(--ash-surface); box-shadow: var(--ash-shadow-medium); }
+.ash-options > div { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.ash-options > [data-marked] { background: color-mix(in srgb, var(--ash-accent) 16%, transparent); }
+.ash-options > [data-chosen] { color: var(--ash-accent); font-weight: 600; }
+.ash-options img { width: 24px; height: 24px; object-fit: contain; }
+.ash-select option { background: var(--ash-surface); color: var(--ash-text); }
+.ash-check { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; cursor: pointer; }
+.ash-check input { appearance: none; flex: none; position: relative; margin: 0; cursor: pointer; background: var(--ash-surface);
+  border: 1px solid var(--ash-muted); transition: background-color .15s, border-color .15s; }
+.ash-check input:checked { background: var(--ash-accent); border-color: var(--ash-accent); }
+.ash-check input:focus-visible { outline: 2px solid var(--ash-accent); outline-offset: 2px; }
+.ash-checkbox { width: 20px; height: 20px; border-radius: 5px; }
+.ash-checkbox:checked::before { content: ""; position: absolute; inset: 3px; background: var(--ash-accent-text);
+  clip-path: polygon(14% 47%, 3% 59%, 39% 92%, 98% 22%, 86% 11%, 38% 69%); }
+.ash-switch { width: 40px; height: 24px; border-radius: 12px; }
+.ash-check .ash-switch:not(:checked) { background: var(--ash-muted); }
+.ash-switch::before { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--ash-surface); transition: transform .15s; }
+.ash-switch:checked::before { transform: translateX(16px); background: var(--ash-accent-text); }
+.ash-button-icon { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.ash-button:disabled { opacity: .45; pointer-events: none; }
+.ash-icon { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ash-button > .ash-icon { width: 1.25em; height: 1.25em; margin-block: .125em; }
+.ash-image { display: block; max-width: 100%; height: auto; object-fit: cover; }
+.ash-image-whole { object-fit: contain; } .ash-image-stretch { object-fit: fill; }
+.ash-link { color: var(--ash-ink, var(--ash-accent)); text-decoration: none; text-underline-offset: .2em; }
+/* Within a text the color alone does not tell links and words apart. */
+.ash-link:hover, .ash-text .ash-link { text-decoration: underline; }
+.ash-link:focus-visible { outline: 2px solid var(--ash-accent); outline-offset: 2px; border-radius: 2px; }
+.ash-box, .ash-part { display: flex; flex-direction: column; align-items: flex-start; }
+.ash-gap-none { gap: 0; } .ash-gap-small { gap: .5rem; } .ash-gap-medium { gap: 1rem; } .ash-gap-large { gap: 2rem; }
+.ash-table-scroll { max-width: 100%; min-height: fit-content; overflow-x: auto; }
+/* These have a background of their own, so the `color` around them ends here. */
+.ash-table, .ash-error { color: var(--ash-text); --ash-ink: initial; --ash-ink-muted: initial; }
+.ash-table { border-collapse: collapse; width: 100%; background: var(--ash-surface); border-radius: var(--ash-radius); }
+.ash-table th { text-align: left; font-size: .875em; color: var(--ash-ink-muted, var(--ash-muted)); font-weight: 600; }
+.ash-table th, .ash-table td { padding: .5rem .75rem; border-bottom: 1px solid var(--ash-border); vertical-align: middle; }
+.ash-cell-content { display: flex; flex-direction: column; align-items: flex-start; }
+.ash-table .ash-cell-center { text-align: center; } .ash-cell-center > .ash-cell-content { align-items: center; }
+.ash-table .ash-cell-right { text-align: right; } .ash-cell-right > .ash-cell-content { align-items: flex-end; }
+.ash-row-press { cursor: pointer; }
+.ash-row-press:hover { background: color-mix(in srgb, var(--ash-accent) 8%, transparent); }
+.ash-row-press:active { background: color-mix(in srgb, var(--ash-accent) 16%, transparent); }
+.ash-row-press:focus-visible { outline: 2px solid var(--ash-accent); outline-offset: -2px; }
+.ash-sort { all: unset; cursor: pointer; position: relative; }
+.ash-sort::after { content: "↑"; position: absolute; left: 100%; margin-left: .15em; opacity: 0; }
+.ash-sort:hover::after { opacity: .5; }
+.ash-sort-ascending::after, .ash-sort-descending::after { opacity: 1 !important; }
+.ash-sort-descending::after { content: "↓"; }
+.ash-sort:focus-visible { outline: 2px solid var(--ash-accent); outline-offset: 2px; }
+.ash-table:has(+ .ash-pager) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.ash-pager { position: sticky; left: 0; display: flex; align-items: center; justify-content: center; gap: .75rem; padding: .375rem;
+  background: var(--ash-surface); border-top: 1px solid var(--ash-border); border-radius: 0 0 var(--ash-radius) var(--ash-radius); }
+.ash-table tbody tr:last-child td { border-bottom: none; }
+.ash-problem { width: min(26.25rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 1.5rem; overflow: auto; text-align: center;
+  border: 1px solid var(--ash-border); border-radius: 1rem; background: var(--ash-surface); color: var(--ash-text); box-shadow: 0 12px 48px rgba(0,0,0,.35); }
+.ash-problem::backdrop { background: rgba(0,0,0,.45); }
+.ash-problem-sign { width: 3rem; height: 3rem; margin: 0 auto 1rem; border-radius: 50%; font: 700 1.625rem/3rem system-ui, sans-serif;
+  color: var(--ash-error); background: color-mix(in srgb, var(--ash-error) 14%, transparent); }
+.ash-problem-title { margin: 0 0 .5rem; font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.ash-problem-text { margin: 0 0 1.5rem; color: var(--ash-muted); line-height: 1.5; overflow-wrap: anywhere; }
+pre.ash-problem-text { white-space: pre-wrap; text-align: left; font: 14px/1.5 ui-monospace, Consolas, monospace; }
+.ash-problem .ash-button { width: 100%; }
+@media (prefers-reduced-motion: no-preference) { .ash-problem { animation: ash-problem .16s ease-out; } }
+@keyframes ash-problem { from { opacity: 0; transform: translateY(.5rem) scale(.98); } }
+main[data-ash-stopped] { opacity: .45; pointer-events: none; }
+.ash-error { margin: 0; padding: 1rem 1.25rem; border-radius: var(--ash-radius); background: var(--ash-surface);
+  border-left: 4px solid var(--ash-error); white-space: pre-wrap; font: 14px/1.5 ui-monospace, Consolas, monospace; max-width: 100%; overflow-x: auto; }
+/* The pages that ash shows by itself: no page here, something went wrong. */
+.ash-special { min-height: 100%; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem; padding: 2rem 1.25rem; text-align: center; }
+.ash-special-code { font-size: clamp(6rem, 24vw, 11rem); line-height: .9; font-weight: 800; letter-spacing: -.05em; margin: 0;
+  background: linear-gradient(160deg, var(--ash-accent), color-mix(in srgb, var(--ash-accent) 25%, var(--ash-background)));
+  -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; }
+.ash-special h1 { margin: 0; font-size: 1.6rem; line-height: 1.25; }
+.ash-special p { margin: 0; max-width: 34rem; color: var(--ash-muted); overflow-wrap: anywhere; }
+.ash-special code { font: .95em ui-monospace, Consolas, monospace; color: var(--ash-text); }
+.ash-special-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .75rem; }
+.ash-special-actions .ash-button { text-decoration: none; }
+.ash-special-more { width: 100%; max-width: 46rem; margin-top: 1rem; text-align: left; }
+.ash-special-more h2 { margin: 0 0 .5rem; font-size: .875rem; font-weight: 600; color: var(--ash-muted); }
+.ash-special-pages { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0; list-style: none; }
+.ash-special-pages a { display: block; padding: .3rem .7rem; border: 1px solid var(--ash-border); border-radius: 99px;
+  background: var(--ash-surface); color: var(--ash-accent); text-decoration: none; font: .9rem ui-monospace, Consolas, monospace; }
+.ash-special-pages a:hover { border-color: var(--ash-accent); }
+/* Until the rows of the visitor are there (see `page.js`). */
+@media (scripting: enabled) { main[data-ash-tables]:not([data-ash-ready]) { visibility: hidden; } }
+.ash-Chapter-1{padding-top:16px;padding-bottom:16px;}.ash-Chapter-1{border-bottom:2px solid #8b75e0;color:var(--ash-text);}.ash-Chapter-1{font-weight:600;}.ash-Chapter-2{padding-top:16px;padding-bottom:16px;}.ash-Chapter-2{border-bottom:2px solid #00000000;color:var(--ash-muted);}.ash-v-Entry{gap:1rem;}.ash-Entry-1{flex-direction:row;justify-content:flex-start;align-items:center;align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;margin-top:24px;}.ash-Entry-2{margin-top:4px;}.ash-Entry-2{color:var(--ash-muted);}.ash-Entry-2{font-size:18px;}.ash-Entry-3{border:0px solid var(--ash-border);background-color:#8b75e026;}.ash-Entry-3{border-radius:8px;}.ash-v-Header{background-color:var(--ash-surface);}.ash-Header-1{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding-right:12px;padding-left:12px;}.ash-Header-1{border-bottom:1px solid var(--ash-border);}.ash-Header-2{flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding:0px;}@media (max-width: 599.98px){.ash-Header-2{flex-wrap:wrap;padding:12px;}}.ash-Header-3{flex:0 0 auto;width:32px;}.ash-Header-4{flex-direction:row;flex:1 1 0px;min-width:0;height:auto;overflow:clip visible;gap:24px;padding:0px;}@media (max-width: 599.98px){.ash-Header-4{flex:0 0 auto;width:100%;overflow:auto hidden;}}.ash-Header-5{flex:0 0 auto;width:calc(15% - 0.85rem);min-width:140px;}@media (max-width: 1023.98px){.ash-Header-5{width:calc(20% - 0.8rem);}}@media (max-width: 599.98px){.ash-Header-5{width:calc(50% - 0.5rem);min-width:0px;}}.ash-Header-5 .ash-input{background-color:#7f8c9c14;}.ash-Header-6{flex:0 0 auto;width:calc(11% - 0.89rem);min-width:160px;}@media (max-width: 1023.98px){.ash-Header-6{width:calc(18% - 0.82rem);}}@media (max-width: 599.98px){.ash-Header-6{width:calc(50% - 0.5rem);min-width:0px;}}.ash-Header-6 .ash-input{background-color:#7f8c9c14;}.ash-Header-7{flex-direction:row;flex-wrap:wrap;align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding-top:16px;padding-right:24px;padding-bottom:16px;padding-left:24px;}.ash-Header-7{border-bottom:1px solid var(--ash-border);background-color:#7f8c9c14;}.ash-Header-8{padding-top:6px;padding-right:12px;padding-bottom:6px;padding-left:12px;}.ash-Header-8{border:1px solid var(--ash-border);background-color:var(--ash-surface);color:var(--ash-text);}.ash-Header-8{border-radius:8px;}.ash-Menu-1{width:0px;min-width:0;flex:0 0 auto;height:0px;min-height:0;overflow:clip;padding:0;}@media (max-width: 599.98px){.ash-Menu-1{width:auto;height:auto;min-height:auto;overflow:visible;}}.ash-Menu-2{margin:16px;}.ash-Menu-3{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding-right:12px;padding-bottom:24px;padding-left:12px;}.ash-Menu-4{padding-top:5px;padding-right:12px;padding-bottom:5px;padding-left:12px;}.ash-Menu-4{color:#7f8c9c99;}.ash-Menu-4{font-size:15px;}.ash-Menu-5{padding-top:4px;padding-bottom:4px;padding-left:14px;margin-left:12px;}.ash-Menu-5{border-left:1px solid var(--ash-border);color:var(--ash-muted);}.ash-Menu-5{font-size:14px;}.ash-Menu-6{width:100%;padding-top:5px;padding-right:12px;padding-bottom:5px;padding-left:12px;}.ash-Menu-6{background-color:#8b75e033;color:var(--ash-text);}.ash-Menu-6{font-weight:600;font-size:15px;border-radius:8px;}.ash-Menu-7{width:100%;padding-top:5px;padding-right:12px;padding-bottom:5px;padding-left:12px;}.ash-Menu-7{color:var(--ash-muted);}.ash-Menu-7{font-size:15px;}.ash-Menu-8{padding-right:12px;padding-left:12px;margin-top:24px;margin-bottom:4px;}.ash-Menu-8{font-weight:600;font-size:14px;}.ash-Menu-9{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;}@media (max-width: 599.98px){.ash-Menu-9{height:0px;min-height:0;overflow:clip;}}.ash-Menu-10{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding-right:12px;padding-bottom:40px;padding-left:12px;}.ash-Menu-11{padding-top:5px;padding-right:12px;padding-bottom:5px;padding-left:12px;}.ash-Menu-11{color:#7f8c9c99;}.ash-Menu-11{font-size:15px;}.ash-Menu-12{padding-top:4px;padding-bottom:4px;padding-left:14px;margin-left:12px;}.ash-Menu-12{border-left:1px solid var(--ash-border);color:var(--ash-muted);}.ash-Menu-12{font-size:14px;}.ash-Menu-13{width:100%;padding-top:5px;padding-right:12px;padding-bottom:5px;padding-left:12px;}.ash-Menu-13{background-color:#8b75e033;color:var(--ash-text);}.ash-Menu-13{font-weight:600;font-size:15px;border-radius:8px;}.ash-Menu-14{width:100%;padding-top:5px;padding-right:12px;padding-bottom:5px;padding-left:12px;}.ash-Menu-14{color:var(--ash-muted);}.ash-Menu-14{font-size:15px;}.ash-Menu-15{padding-right:12px;padding-left:12px;margin-top:24px;margin-bottom:4px;}.ash-Menu-15{font-weight:600;font-size:14px;}.ash-v-Turn{padding-top:48px;}.ash-Turn-1{flex-direction:row;justify-content:space-between;align-items:flex-start;align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding-top:24px;}.ash-Turn-1{border-top:1px solid var(--ash-border);}.ash-Turn-2{width:auto;min-width:0;height:auto;gap:4px;}.ash-Turn-3{font-size:14px;}.ash-Turn-4{font-weight:600;}.ash-Turn-5{justify-content:flex-start;align-items:flex-end;width:auto;min-width:0;height:auto;gap:4px;}.ash-Turn-6{font-size:14px;}.ash-Turn-7{font-weight:600;}main.ash-v-Variables{min-height:0;overflow:clip clip;}@media (max-width: 599.98px){main.ash-v-Variables{min-height:min-content;overflow:clip visible;}}.ash-v-Variables{background-color:var(--ash-surface);}.ash-part.ash-Variables-1{width:100%;}.ash-Variables-2{flex-direction:row;align-self:stretch;min-width:0;flex:1 1 0px;min-height:0;overflow:clip;}@media (max-width: 599.98px){.ash-Variables-2{flex-direction:column;flex:0 0 auto;height:auto;overflow:clip visible;min-height:auto;}}.ash-part.ash-Variables-3{flex:0 0 auto;width:16%;height:100%;min-width:200px;min-height:0;overflow:hidden auto;}@media (max-width: 1023.98px){.ash-part.ash-Variables-3{width:24%;}}@media (max-width: 599.98px){.ash-part.ash-Variables-3{width:100%;height:auto;min-width:0px;flex:0 1 auto;min-height:auto;overflow:visible;}}.ash-Variables-4{flex:0 0 auto;width:1px;min-width:0;height:100%;min-height:0;overflow:clip;}@media (max-width: 599.98px){.ash-Variables-4{width:0px;height:0px;}}.ash-Variables-4{background-color:var(--ash-border);}.ash-Variables-5{flex:1 1 0px;min-width:0;height:100%;min-height:0;overflow:hidden auto;padding-top:40px;padding-right:5%;padding-bottom:64px;padding-left:5%;}@media (max-width: 599.98px){.ash-Variables-5{align-self:stretch;flex:0 0 auto;height:auto;overflow:clip visible;min-height:auto;}}.ash-Variables-6{width:88%;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;margin-right:auto;margin-left:auto;}@media (max-width: 1023.98px){.ash-Variables-6{width:100%;}}.ash-Variables-7{font-size:40px;font-weight:800;}.ash-Variables-8{font-size:18px;}.ash-part.ash-Variables-9{width:100%;}.ash-Variables-10{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;}.ash-Variables-10{border:1px solid var(--ash-border);background-color:#7f8c9c14;}.ash-Variables-10{border-radius:12px;}.ash-Variables-11{width:100%;}.ash-Variables-11{border:0px solid var(--ash-border);background-color:#00000000;}.ash-Variables-12{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding-top:12px;padding-right:16px;padding-left:16px;}.ash-Variables-12{border-top:1px solid var(--ash-border);}.ash-Variables-13{font-size:13px;}.ash-Variables-14{width:100%;}.ash-Variables-14{border:0px solid var(--ash-border);background-color:#00000000;}.ash-part.ash-Variables-15{width:100%;}.ash-Variables-16{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;}.ash-Variables-16{border:1px solid var(--ash-border);background-color:#7f8c9c14;}.ash-Variables-16{border-radius:12px;}.ash-Variables-17{width:100%;}.ash-Variables-17{border:0px solid var(--ash-border);background-color:#00000000;}.ash-Variables-18{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding-top:12px;padding-right:16px;padding-left:16px;}.ash-Variables-18{border-top:1px solid var(--ash-border);}.ash-Variables-19{font-size:13px;}.ash-Variables-20{width:100%;}.ash-Variables-20{border:0px solid var(--ash-border);background-color:#00000000;}.ash-part.ash-Variables-21{width:100%;}.ash-Variables-22{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;}.ash-Variables-22{border:1px solid var(--ash-border);background-color:#7f8c9c14;}.ash-Variables-22{border-radius:12px;}.ash-Variables-23{width:100%;}.ash-Variables-23{border:0px solid var(--ash-border);background-color:#00000000;}.ash-Variables-24{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding-top:12px;padding-right:16px;padding-left:16px;}.ash-Variables-24{border-top:1px solid var(--ash-border);}.ash-Variables-25{font-size:13px;}.ash-Variables-26{width:100%;}.ash-Variables-26{border:0px solid var(--ash-border);background-color:#00000000;}.ash-part.ash-Variables-27{width:100%;}.ash-Variables-28{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;}.ash-Variables-28{border:1px solid var(--ash-border);background-color:#7f8c9c14;}.ash-Variables-28{border-radius:12px;}.ash-Variables-29{width:100%;}.ash-Variables-29{border:0px solid var(--ash-border);background-color:#00000000;}.ash-Variables-30{align-self:stretch;min-width:0;flex:0 0 auto;height:auto;overflow:clip visible;padding-top:12px;padding-right:16px;padding-left:16px;}.ash-Variables-30{border-top:1px solid var(--ash-border);}.ash-Variables-31{font-size:13px;}.ash-Variables-32{width:100%;}.ash-Variables-32{border:0px solid var(--ash-border);background-color:#00000000;}.ash-part.ash-Variables-33{width:100%;}/* Icons: Lucide (ISC License), https://lucide.dev/license */</style>
+</head>
+<body>
+<main class="ash-page ash-v-Variables" data-ash-page="/ash/variables" data-ash-version="cc44fdecf069a4d8" data-ash-island="/ash/variables" data-ash-root="../../../" data-ash-home="../../../es/" data-ash-zone="[[0,0]]" data-ash-languages="en,de,es,fr,nl"><!--ash 0:0--><template data-ash-head data-title="Variables"></template><!--/ash 0:0--><!--ash 1:0--><div class="ash-part ash-v-Header ash-Variables-1"><div class="ash-box ash-Header-1"><div class="ash-box ash-gap-medium ash-Header-2"><img class="ash-image ash-image-whole ash-Header-3" src="../../../__ash/files/image-ccebe974ce50731a.png" alt="ash"><div class="ash-box ash-Header-4"><div class="ash-part ash-v-Chapter"><a class="ash-link ash-Chapter-2" href="../../../es/">Introducción</a></div><div class="ash-part ash-v-Chapter"><a class="ash-link ash-Chapter-1" href="../../../es/ash/">ash</a></div><div class="ash-part ash-v-Chapter"><a class="ash-link ash-Chapter-2" href="../../../es/ashui/">ashui</a></div><div class="ash-part ash-v-Chapter"><a class="ash-link ash-Chapter-2" href="../../../es/ashdb/">ashdb</a></div><div class="ash-part ash-v-Chapter"><a class="ash-link ash-Chapter-2" href="../../../es/ashtext/">ashtext</a></div><div class="ash-part ash-v-Chapter"><a class="ash-link ash-Chapter-2" href="../../../es/tools/">Herramientas</a></div></div><label class="ash-field ash-Header-5"><input class="ash-input" data-ash-input="1" value="" placeholder="Buscar"></label><label class="ash-field ash-Header-6"><span class="ash-select-images"><img class="ash-select-image" alt="" src="../../../__ash/files/images/flags/es.svg"><select class="ash-input ash-select" data-ash-input="2" data-ash-change=""><option value="en" data-image="../../../__ash/files/images/flags/en.svg">English</option><option value="de" data-image="../../../__ash/files/images/flags/de.svg">Deutsch</option><option value="fr" data-image="../../../__ash/files/images/flags/fr.svg">Français</option><option value="es" data-image="../../../__ash/files/images/flags/es.svg" selected>Español</option><option value="nl" data-image="../../../__ash/files/images/flags/nl.svg">Nederlands</option></select></span></label></div></div></div><!--/ash 1:2--><div class="ash-box ash-Variables-2"><!--ash 2:2--><div class="ash-part ash-v-Menu ash-Variables-3"><div class="ash-box ash-Menu-1"><button type="button" class="ash-button ash-button-normal ash-button-icon ash-Menu-2" data-ash-action="3"><svg class="ash-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5L20 5M4 12L20 12M4 19L20 19"/></svg>Contenido</button></div><div class="ash-box ash-Menu-9"><div class="ash-box ash-Menu-10"><p class="ash-text ash-state-normal ash-Menu-15">Inicio</p><a class="ash-link ash-Menu-14" href="../../../es/ash/">Qué hay aquí</a><p class="ash-text ash-state-normal ash-Menu-15">Fundamentos</p><p class="ash-text ash-state-normal ash-Menu-13">Variables</p><a class="ash-link ash-Menu-12" href="../../../es/ash/variables/#make">Crear una variable</a><a class="ash-link ash-Menu-12" href="../../../es/ash/variables/#typed">Con un tipo</a><a class="ash-link ash-Menu-12" href="../../../es/ash/variables/#unchanging">Las variables nunca cambian</a><a class="ash-link ash-Menu-12" href="../../../es/ash/variables/#scope">Dónde se conoce una variable</a><a class="ash-link ash-Menu-14" href="../../../es/ash/values-and-types/">Valores y tipos</a><a class="ash-link ash-Menu-14" href="../../../es/ash/log-and-comments/">log y comentarios</a><a class="ash-link ash-Menu-14" href="../../../es/ash/calculating-and-comparing/">Calcular y comparar</a><a class="ash-link ash-Menu-14" href="../../../es/ash/if-and-else/">if y else</a><a class="ash-link ash-Menu-14" href="../../../es/ash/when/">when</a><a class="ash-link ash-Menu-14" href="../../../es/ash/loops/">Bucles</a><p class="ash-text ash-state-normal ash-Menu-15">Valores</p><a class="ash-link ash-Menu-14" href="../../../es/ash/numbers/">Números</a><a class="ash-link ash-Menu-14" href="../../../es/ash/exact-numbers/">Números exactos</a><a class="ash-link ash-Menu-14" href="../../../es/ash/math-object/">Math</a><a class="ash-link ash-Menu-14" href="../../../es/ash/texts/">Textos</a><a class="ash-link ash-Menu-14" href="../../../es/ash/boolean/">boolean</a><a class="ash-link ash-Menu-14" href="../../../es/ash/dates-and-times/">Fechas y horas</a><a class="ash-link ash-Menu-14" href="../../../es/ash/quantities-and-units/">Cantidades y unidades</a><a class="ash-link ash-Menu-14" href="../../../es/ash/empty/">empty</a><a class="ash-link ash-Menu-14" href="../../../es/ash/constants/">Constantes</a><p class="ash-text ash-state-normal ash-Menu-15">Listas</p><a class="ash-link ash-Menu-14" href="../../../es/ash/lists/">Listas</a><a class="ash-link ash-Menu-14" href="../../../es/ash/lists-in-lists/">Listas dentro de listas</a><a class="ash-link ash-Menu-14" href="../../../es/ash/changing-and-sorting/">Cambiar y ordenar</a><a class="ash-link ash-Menu-14" href="../../../es/ash/select-from-lists/">select sobre listas</a><a class="ash-link ash-Menu-14" href="../../../es/ash/lists-without-doubles/">Listas sin duplicados</a><p class="ash-text ash-state-normal ash-Menu-15">Funciones y clases</p><a class="ash-link ash-Menu-14" href="../../../es/ash/functions/">Funciones</a><a class="ash-link ash-Menu-14" href="../../../es/ash/classes/">Clases</a><a class="ash-link ash-Menu-14" href="../../../es/ash/constructors/">Constructores</a><a class="ash-link ash-Menu-14" href="../../../es/ash/private/">private</a><a class="ash-link ash-Menu-14" href="../../../es/ash/reset/">reset</a><a class="ash-link ash-Menu-14" href="../../../es/ash/copies-and-originals/">Copias y originales</a><p class="ash-text ash-state-normal ash-Menu-15">Errores</p><a class="ash-link ash-Menu-14" href="../../../es/ash/errors-as-results/">Errores como resultados</a><a class="ash-link ash-Menu-14" href="../../../es/ash/a-value-instead-of-an-error/">Un valor en vez de un error</a><p class="ash-text ash-state-normal ash-Menu-15">Archivos y mundo exterior</p><a class="ash-link ash-Menu-14" href="../../../es/ash/files/">Archivos</a><a class="ash-link ash-Menu-14" href="../../../es/ash/json/">JSON</a><a class="ash-link ash-Menu-14" href="../../../es/ash/csv/">CSV</a><a class="ash-link ash-Menu-14" href="../../../es/ash/internet/">Internet</a><a class="ash-link ash-Menu-14" href="../../../es/ash/python-code/">Python</a><a class="ash-link ash-Menu-14" href="../../../es/ash/java-code/">Java</a><a class="ash-link ash-Menu-14" href="../../../es/ash/cpp-code/">C++</a><a class="ash-link ash-Menu-14" href="../../../es/ash/passwords-and-hash/">Contraseñas y hash</a><a class="ash-link ash-Menu-14" href="../../../es/ash/system-values/">System</a><a class="ash-link ash-Menu-14" href="../../../es/ash/random-and-waiting/">Azar y espera</a><p class="ash-text ash-state-normal ash-Menu-15">Velocidad y memoria</p><a class="ash-link ash-Menu-14" href="../../../es/ash/memory-and-clear/">Memoria y clear</a><a class="ash-link ash-Menu-14" href="../../../es/ash/parallel-loops/">Bucles paralelos</a></div></div></div><!--/ash 2:3--><div class="ash-box ash-Variables-4"></div><div class="ash-box ash-Variables-5"><div class="ash-box ash-gap-large ash-Variables-6"><h1 class="ash-title ash-Variables-7">Variables</h1><p class="ash-text ash-state-normal ash-Variables-8">Una variable da un nombre a un valor. Escribes el nombre, <code class="ash-code-word">=</code> y el valor; no hay <code class="ash-code-word">let</code>, <code class="ash-code-word">var</code> ni <code class="ash-code-word">const</code>. <strong>Una variable nunca cambia:</strong> lo que leíste una vez junto a su nombre sigue siendo cierto hasta el final de su bloque.</p><!--ash 3:3--><div class="ash-part ash-v-Entry ash-Variables-9"><div class="ash-box ash-gap-small ash-Entry-1" id="make"><h2 class="ash-title">Crear una variable</h2><a class="ash-link ash-Entry-2" href="#make">#</a></div><div class="ash-code ash-Entry-3"><pre tabindex="0"><code>name = value</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div><div class="ash-text ash-state-normal">El tipo viene del valor: <code class="ash-code-word">&quot;Anna&quot;</code> da un <code class="ash-code-word">text</code>, <code class="ash-code-word">31</code> un <code class="ash-code-word">number</code>.<ul class="ash-list"><li><strong>name:</strong> letras, cifras y <code class="ash-code-word">_</code>, sin empezar por una cifra. Mayúsculas y minúsculas son distintas.</li><li><strong>Conviene saber:</strong> solo están ocupadas las palabras del lenguaje, como <code class="ash-code-word">if</code>, <code class="ash-code-word">loop</code> o <code class="ash-code-word">return</code>.</li></ul></div></div><!--/ash 3:3--><div class="ash-box ash-Variables-10"><div class="ash-code ash-Variables-11"><pre tabindex="0"><code>name = <span class="ash-c-s">&quot;Anna&quot;</span>
+age = <span class="ash-c-n">31</span>
+nextYear = age + <span class="ash-c-n">1</span>
+
+<span class="ash-c-f">log</span>(name, age, nextYear)</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div><div class="ash-box ash-Variables-12"><p class="ash-text ash-state-muted ash-Variables-13">Salida</p></div><div class="ash-code ash-Variables-14"><pre tabindex="0"><code>Anna 31 32</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div></div><!--ash 4:3--><div class="ash-part ash-v-Entry ash-Variables-15"><div class="ash-box ash-gap-small ash-Entry-1" id="typed"><h2 class="ash-title">Con un tipo</h2><a class="ash-link ash-Entry-2" href="#typed">#</a></div><div class="ash-code ash-Entry-3"><pre tabindex="0"><code>name: type = value</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div><div class="ash-text ash-state-normal">Escribe el tipo si debe ser otro que el que sugiere el valor, o si quieres leerlo ahí.<ul class="ash-list"><li><strong>type:</strong> cualquier tipo, por ejemplo <code class="ash-code-word">integer32</code>, <code class="ash-code-word">text[]</code> o <code class="ash-code-word">User?</code></li><li><strong>Errores:</strong> un valor que no encaja es un error del compilador. Un tipo sin valor también lo es: una variable siempre tiene un valor.</li><li><strong>Véase también:</strong> <a class="ash-link" href="../../../es/ash/exact-numbers/">Números exactos</a>, <a class="ash-link" href="../../../es/ash/values-and-types/">Valores y tipos</a></li></ul></div></div><!--/ash 4:3--><div class="ash-box ash-Variables-16"><div class="ash-code ash-Variables-17"><pre tabindex="0"><code>age: <span class="ash-c-t">integer32</span> = <span class="ash-c-n">31</span>
+names: <span class="ash-c-t">text</span>[] = []
+
+names.<span class="ash-c-f">add</span>(<span class="ash-c-s">&quot;Anna&quot;</span>)
+<span class="ash-c-f">log</span>(age, names)</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div><div class="ash-box ash-Variables-18"><p class="ash-text ash-state-muted ash-Variables-19">Salida</p></div><div class="ash-code ash-Variables-20"><pre tabindex="0"><code>31 [&quot;Anna&quot;]</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div></div><!--ash 5:3--><div class="ash-part ash-v-Entry ash-Variables-21"><div class="ash-box ash-gap-small ash-Entry-1" id="unchanging"><h2 class="ash-title">Las variables nunca cambian</h2><a class="ash-link ash-Entry-2" href="#unchanging">#</a></div><div class="ash-text ash-state-normal">Un segundo <code class="ash-code-word">name = …</code> en el mismo bloque es un error. Crea mejor una variable nueva con un nombre más claro, o deja que cambie un campo de una clase.<ul class="ash-list"><li><strong>Lo que puede cambiar:</strong> los campos de un objeto y los elementos de una lista. La variable sigue conteniendo el mismo objeto o la misma lista. En <code class="ash-code-word">loop at</code>, el nombre de un elemento representa su <a class="ash-link" href="../../../es/ash/loops/#change">lugar en la lista</a>.</li><li><strong>Por qué:</strong> nunca tienes que buscar el lugar que cambió un valor, y el compilador puede hacer el programa más rápido.</li><li><strong>Véase también:</strong> los valores que cambian con el tiempo son campos: <a class="ash-link" href="../../../es/ash/classes/">Clases</a></li></ul></div></div><!--/ash 5:3--><div class="ash-box ash-Variables-22"><div class="ash-code ash-Variables-23"><pre tabindex="0"><code><span class="ash-c-k">class</span> <span class="ash-c-t">Counter</span> {
+    count: <span class="ash-c-t">number</span>
+}
+
+counter = <span class="ash-c-t">Counter</span>()
+counter.<span class="ash-c-p">count</span> = counter.<span class="ash-c-p">count</span> + <span class="ash-c-n">1</span>
+counter.<span class="ash-c-p">count</span> += <span class="ash-c-n">1</span>
+
+numbers = [<span class="ash-c-n">1</span>, <span class="ash-c-n">2</span>]
+numbers.<span class="ash-c-f">add</span>(<span class="ash-c-n">3</span>)
+
+<span class="ash-c-f">log</span>(counter.<span class="ash-c-p">count</span>, numbers)</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div><div class="ash-box ash-Variables-24"><p class="ash-text ash-state-muted ash-Variables-25">Salida</p></div><div class="ash-code ash-Variables-26"><pre tabindex="0"><code>2 [1, 2, 3]</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div></div><!--ash 6:3--><div class="ash-part ash-v-Entry ash-Variables-27"><div class="ash-box ash-gap-small ash-Entry-1" id="scope"><h2 class="ash-title">Dónde se conoce una variable</h2><a class="ash-link ash-Entry-2" href="#scope">#</a></div><div class="ash-text ash-state-normal">Una variable se conoce desde su línea hasta el final del bloque <code class="ash-code-word">{ }</code> que la rodea. Al final del bloque su memoria vuelve a quedar libre.<ul class="ash-list"><li><strong>Las funciones</strong> solo ven sus parámetros y las <a class="ash-link" href="../../../es/ash/constants/">constantes</a>, no las variables del script.</li><li><strong>Conviene saber:</strong> dos bloques uno al lado del otro pueden usar el mismo nombre.</li></ul></div></div><!--/ash 6:3--><div class="ash-box ash-Variables-28"><div class="ash-code ash-Variables-29"><pre tabindex="0"><code><span class="ash-c-k">if</span> <span class="ash-c-k">true</span> {
+    message = <span class="ash-c-s">&quot;inside&quot;</span>
+    <span class="ash-c-f">log</span>(message)
+}
+<span class="ash-c-k">if</span> <span class="ash-c-k">true</span> {
+    message = <span class="ash-c-s">&quot;another block, another variable&quot;</span>
+    <span class="ash-c-f">log</span>(message)
+}</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div><div class="ash-box ash-Variables-30"><p class="ash-text ash-state-muted ash-Variables-31">Salida</p></div><div class="ash-code ash-Variables-32"><pre tabindex="0"><code>inside
+another block, another variable</code></pre><button type="button" class="ash-copy" data-ash-copy aria-label="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg></button></div></div><!--ash 7:3--><div class="ash-part ash-v-Turn ash-Variables-33"><div class="ash-box ash-gap-medium ash-Turn-1"><div class="ash-box ash-Turn-2"><p class="ash-text ash-state-muted ash-Turn-3">Anterior</p><a class="ash-link ash-Turn-4" href="../../../es/ash/">Qué hay aquí</a></div><div class="ash-box ash-Turn-5"><p class="ash-text ash-state-muted ash-Turn-6">Siguiente</p><a class="ash-link ash-Turn-7" href="../../../es/ash/values-and-types/">Valores y tipos</a></div></div></div><!--/ash 7:3--></div></div></div></main>
+<script type="application/octet-stream" id="ash-state">AQAAAAAAAAADAAAAAAAAAGFzaAAAAAAAAAAAAgAAAAAAAABlcwUAAAAAAAAAAgAAAAAAAABlbgcAAAAAAAAARW5nbGlzaAIAAAAAAAAAZGUHAAAAAAAAAERldXRzY2gCAAAAAAAAAGZyCQAAAAAAAABGcmFuw6dhaXMCAAAAAAAAAGVzCAAAAAAAAABFc3Bhw7FvbAIAAAAAAAAAbmwKAAAAAAAAAE5lZGVybGFuZHMBAAAAAAAAAAwAAAAAAAAAaW50cm9kdWN0aW9uDQAAAAAAAABJbnRyb2R1Y2Npw7NuAQAAAAAAAAAvAwAAAAAAAABhc2gBAAAAAAAAAAMAAAAAAAAAYXNoAwAAAAAAAABhc2gEAAAAAAAAAC9hc2gDAAAAAAAAAGFzaAEAAAAAAAAABQAAAAAAAABhc2h1aQUAAAAAAAAAYXNodWkGAAAAAAAAAC9hc2h1aQMAAAAAAAAAYXNoAQAAAAAAAAAFAAAAAAAAAGFzaGRiBQAAAAAAAABhc2hkYgYAAAAAAAAAL2FzaGRiAwAAAAAAAABhc2gBAAAAAAAAAAcAAAAAAAAAYXNodGV4dAcAAAAAAAAAYXNodGV4dAgAAAAAAAAAL2FzaHRleHQDAAAAAAAAAGFzaAEAAAAAAAAABQAAAAAAAAB0b29scwwAAAAAAAAASGVycmFtaWVudGFzBgAAAAAAAAAvdG9vbHMDAAAAAAAAAGFzaAEAAAAAAAAAAwAAAAAAAABhc2gOAAAAAAAAAC9hc2gvdmFyaWFibGVzAAEAAAAAAAAABAAAAAAAAABtYWtlEgAAAAAAAABDcmVhciB1bmEgdmFyaWFibGUMAAAAAAAAAG5hbWUgPSB2YWx1ZQUBAAAAAAAARWwgdGlwbyB2aWVuZSBkZWwgdmFsb3I6IBAiQW5uYSIRIGRhIHVuIBB0ZXh0ESwgEDMxESB1biAQbnVtYmVyES4VDm5hbWU6DyBsZXRyYXMsIGNpZnJhcyB5IBBfESwgc2luIGVtcGV6YXIgcG9yIHVuYSBjaWZyYS4gTWF5w7pzY3VsYXMgeSBtaW7DunNjdWxhcyBzb24gZGlzdGludGFzLhYVDkNvbnZpZW5lIHNhYmVyOg8gc29sbyBlc3TDoW4gb2N1cGFkYXMgbGFzIHBhbGFicmFzIGRlbCBsZW5ndWFqZSwgY29tbyAQaWYRLCAQbG9vcBEgbyAQcmV0dXJuES4WAQAAAAAAAAAFAAAAAAAAAHR5cGVkCwAAAAAAAABDb24gdW4gdGlwbxIAAAAAAAAAbmFtZTogdHlwZSA9IHZhbHVlhQEAAAAAAABFc2NyaWJlIGVsIHRpcG8gc2kgZGViZSBzZXIgb3RybyBxdWUgZWwgcXVlIHN1Z2llcmUgZWwgdmFsb3IsIG8gc2kgcXVpZXJlcyBsZWVybG8gYWjDrS4VDnR5cGU6DyBjdWFscXVpZXIgdGlwbywgcG9yIGVqZW1wbG8gEGludGVnZXIzMhEsIBB0ZXh0W10RIG8gEFVzZXI/ERYVDkVycm9yZXM6DyB1biB2YWxvciBxdWUgbm8gZW5jYWphIGVzIHVuIGVycm9yIGRlbCBjb21waWxhZG9yLiBVbiB0aXBvIHNpbiB2YWxvciB0YW1iacOpbiBsbyBlczogdW5hIHZhcmlhYmxlIHNpZW1wcmUgdGllbmUgdW4gdmFsb3IuFhUOVsOpYXNlIHRhbWJpw6luOg8gEi9hc2gvZXhhY3QtbnVtYmVycxNOw7ptZXJvcyBleGFjdG9zFCwgEi9hc2gvdmFsdWVzLWFuZC10eXBlcxNWYWxvcmVzIHkgdGlwb3MUFgEAAAAAAAAACgAAAAAAAAB1bmNoYW5naW5nGwAAAAAAAABMYXMgdmFyaWFibGVzIG51bmNhIGNhbWJpYW4AAAAAAAAAAFkCAAAAAAAAVW4gc2VndW5kbyAQbmFtZSA9IOKAphEgZW4gZWwgbWlzbW8gYmxvcXVlIGVzIHVuIGVycm9yLiBDcmVhIG1lam9yIHVuYSB2YXJpYWJsZSBudWV2YSBjb24gdW4gbm9tYnJlIG3DoXMgY2xhcm8sIG8gZGVqYSBxdWUgY2FtYmllIHVuIGNhbXBvIGRlIHVuYSBjbGFzZS4VDkxvIHF1ZSBwdWVkZSBjYW1iaWFyOg8gbG9zIGNhbXBvcyBkZSB1biBvYmpldG8geSBsb3MgZWxlbWVudG9zIGRlIHVuYSBsaXN0YS4gTGEgdmFyaWFibGUgc2lndWUgY29udGVuaWVuZG8gZWwgbWlzbW8gb2JqZXRvIG8gbGEgbWlzbWEgbGlzdGEuIEVuIBBsb29wIGF0ESwgZWwgbm9tYnJlIGRlIHVuIGVsZW1lbnRvIHJlcHJlc2VudGEgc3UgEi9hc2gvbG9vcHMjY2hhbmdlE2x1Z2FyIGVuIGxhIGxpc3RhFC4WFQ5Qb3IgcXXDqToPIG51bmNhIHRpZW5lcyBxdWUgYnVzY2FyIGVsIGx1Z2FyIHF1ZSBjYW1iacOzIHVuIHZhbG9yLCB5IGVsIGNvbXBpbGFkb3IgcHVlZGUgaGFjZXIgZWwgcHJvZ3JhbWEgbcOhcyByw6FwaWRvLhYVDlbDqWFzZSB0YW1iacOpbjoPIGxvcyB2YWxvcmVzIHF1ZSBjYW1iaWFuIGNvbiBlbCB0aWVtcG8gc29uIGNhbXBvczogEi9hc2gvY2xhc3NlcxNDbGFzZXMUFgEAAAAAAAAABQAAAAAAAABzY29wZR0AAAAAAAAARMOzbmRlIHNlIGNvbm9jZSB1bmEgdmFyaWFibGUAAAAAAAAAAEUBAAAAAAAAVW5hIHZhcmlhYmxlIHNlIGNvbm9jZSBkZXNkZSBzdSBsw61uZWEgaGFzdGEgZWwgZmluYWwgZGVsIGJsb3F1ZSAQeyB9ESBxdWUgbGEgcm9kZWEuIEFsIGZpbmFsIGRlbCBibG9xdWUgc3UgbWVtb3JpYSB2dWVsdmUgYSBxdWVkYXIgbGlicmUuFQ5MYXMgZnVuY2lvbmVzDyBzb2xvIHZlbiBzdXMgcGFyw6FtZXRyb3MgeSBsYXMgEi9hc2gvY29uc3RhbnRzE2NvbnN0YW50ZXMULCBubyBsYXMgdmFyaWFibGVzIGRlbCBzY3JpcHQuFhUOQ29udmllbmUgc2FiZXI6DyBkb3MgYmxvcXVlcyB1bm8gYWwgbGFkbyBkZWwgb3RybyBwdWVkZW4gdXNhciBlbCBtaXNtbyBub21icmUuFgEAAAAAAAAADgAAAAAAAAAvYXNoL3ZhcmlhYmxlcw==</script>
+<script>// The button of `<Code …>`: copies the source text.
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest?.("[data-ash-copy]");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code");
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+  } catch {
+    // Without https there is no clipboard: mark it, so that Ctrl+C works.
+    getSelection().selectAllChildren(code);
+    if (!document.execCommand("copy")) return;
+    getSelection().removeAllRanges();
+  }
+  button.dataset.done = "";
+  setTimeout(() => delete button.dataset.done, 1500);
+});
+</script>
+<script>// Runs in the browser, on pages that react to clicks and inputs (islands),
+// show rows of tables, or are being developed.
+//
+// An island: its code is WebAssembly. The page object starts from the state
+// that the server wrote; a click runs the method, and then only the regions
+// of the page that it can have changed are built again. A region lies
+// between two comments, `<!--ash 3:17-->` and `<!--/ash 3:21-->`: its number,
+// and how many actions and inputs come before it and up to its end.
+//
+// Actions that need the server (tables, files, …) go there, together with
+// everything clicked and typed since its last answer: the server does all of
+// it with its own object and answers with the new state.
+//
+// Tables of the visitor (`table`, not `remote table`): a page that uses them
+// is made here, because only the browser has their rows. The WebAssembly code
+// has them in its memory; what changes comes here as records, which go into
+// the browser's database and to the other tabs. An action that needs the
+// server sends the rows along, and its answer says what it changed in them.
+(async () => {
+  const main = document.querySelector("main");
+  const data = main.dataset;
+  // What the page calls itself, to not hear about its own changes.
+  const client = Math.random().toString(36).slice(2);
+  let renewed = null;
+  // Reads the rows of the page again; an island does it in its own way.
+  let late = false;
+  let refresh = async () => {
+    if ("ashIsland" in data) return void (late = true);
+    const response = await fetch(location.href, { headers: { "X-Ash-Live": "1", "X-Ash-Client": client } });
+    if (!response.ok) return;
+    const next = new DOMParser().parseFromString(await response.text(), "text/html");
+    morph(main, [...main.childNodes], [...next.querySelector("main").childNodes], null);
+    document.title = next.title;
+  };
+  listen();
+  if ("ashIsland" in data) {
+    try {
+      await island();
+    } finally {
+      // The page was hidden until the rows of the visitor are in it.
+      data.ashReady = "";
+    }
+  }
+
+  // Hears about changes of tables and, in development, of the code. A tab in
+  // the background does not listen (browsers allow only a few connections);
+  // it catches up when it is shown again.
+  function listen() {
+    if (!("ashLive" in data || "ashDevelopment" in data || data.ashVersion === "")) return;
+    let source = null;
+    let missed = false;
+    let timer = 0;
+    // Several changes shortly after each other are one.
+    const rows = () => {
+      if (timer || !("ashLive" in data)) return;
+      timer = setTimeout(() => {
+        timer = 0;
+        refresh();
+      }, 60);
+    };
+    const open = () => {
+      if (source || document.hidden) return;
+      const page = encodeURIComponent(data.ashPage ?? "");
+      source = new EventSource(`/__ash/events?page=${page}&client=${client}`);
+      source.addEventListener("rows", rows);
+      source.addEventListener("reload", () => location.reload());
+      source.addEventListener("version", (event) => {
+        // The website is another one by now.
+        if (event.data !== (data.ashVersion ?? "")) return location.reload();
+        if (missed) rows();
+        missed = true;
+      });
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) return open();
+      source?.close();
+      source = null;
+    });
+    addEventListener("pagehide", () => source?.close());
+    open();
+  }
+
+  async function island() {
+    const route = data.ashIsland;
+    const decoder = new TextDecoder();
+    const encoder = new TextEncoder();
+    const stateOf = (token) => Uint8Array.from(atob(token.split(".")[0]), (c) => c.charCodeAt(0));
+    // The last state from the server, signed, and what happened since.
+    let token = document.getElementById("ash-state").textContent.trim();
+    const tables = "ashTables" in data ? await openTables(data.ashTables.split(",")) : null;
+    const values = JSON.parse(data.ashValues ?? "[]");
+    let events = [];
+    let input = stateOf(token);
+    let at = 0;
+    let html = [];
+    let memory = null;
+    let zone = [[0, 0]];
+    let touched = null;
+    let goal = null;
+    let everything = false;
+    const asText = (text) => {
+      const encoded = encoder.encode(text);
+      const value = new Uint8Array(8 + encoded.length);
+      new DataView(value.buffer).setBigInt64(0, BigInt(encoded.length), true);
+      value.set(encoded, 8);
+      return value;
+    };
+    const lines = ["", "", ""];
+    // The last line written to the error output: the message of an error in
+    // the ash code, written right before the WebAssembly code stops.
+    let lastError = "";
+    let began = 0;
+    const bytes = (ptr, len) => new Uint8Array(memory.buffer, ptr, Number(len));
+    const text = (ptr, len) => decoder.decode(bytes(ptr, len));
+    const env = {
+      // The page's HTML, in pieces.
+      ash_web_respond: (ptr, len) => html.push(text(ptr, len)),
+      // An action changes only these regions.
+      ash_web_touched: (ptr, len) => (touched = [...(touched ?? []), ...numbers(text(ptr, len))]),
+      // `Router.goTo(…)`
+      ash_web_go_to: (ptr, len) => (goal = there(text(ptr, len))),
+      // `@save`: which of the languages `de,en` the visitor has.
+      ash_web_language: (_, __, ptr, len) => BigInt(pick(text(ptr, len).split(","))),
+      // `Language.change("en")`: everything can look different now.
+      ash_web_language_change: (_, __, ptr, len) => {
+        const code = text(ptr, len);
+        if (!/^[\w-]+$/.test(code)) return;
+        // As files, every language has pages of its own.
+        if ("ashRoot" in data) {
+          const codes = (data.ashLanguages ?? "").split(",");
+          const place = codes.indexOf(code);
+          if (place >= 0) goal = data.ashRoot + (place ? code + "/" : "") + data.ashPage.slice(1).replace(/.$/, "$&/") + location.hash;
+          return;
+        }
+        document.cookie = `ash-language=${code}; path=/; max-age=31536000; samesite=lax`;
+        document.documentElement.lang = code;
+        everything = true;
+      },
+      // A method failed: its message.
+      ash_web_fail: (ptr, len) => popup(text(ptr, len)),
+      // The values in the address of the page.
+      ash_web_values: () => BigInt(values.length),
+      ash_web_value: (index) => {
+        input = asText(values[Number(index)] ?? "");
+        at = 0;
+      },
+      // The rows of the visitor.
+      ash_table_size: (ptr, len) => tables.rows(text(ptr, len)).length,
+      ash_table_read: (ptr, len, to) => {
+        const rows = tables.rows(text(ptr, len));
+        bytes(to, rows.length).set(rows);
+      },
+      ash_table_keep: (ptr, len, records, size, whole) => tables.keep(text(ptr, len), bytes(records, size).slice(), whole === 1),
+      // The next bytes of the state, or of the text typed into an input.
+      ash_state_get: (ptr, len) => {
+        const n = Number(len);
+        bytes(ptr, n).set(input.subarray(at, at + n));
+        at += n;
+      },
+      // `%` of two decimal numbers, should the runtime not bring it.
+      fmod: (a, b) => a % b,
+      // `x.power(y)`, likewise.
+      pow: (a, b) => a ** b,
+      // What `random()` starts with.
+      ash_random_start: () => Math.random(),
+      // How long the code runs, to stop loops without end.
+      ash_page_clock: () => performance.now() - began,
+      // Dates and times: now, and how far the clocks are ahead of UTC. The
+      // clocks of the server, so that the page shows the same as before.
+      ash_now: () => Date.now(),
+      ash_local_offset: (utc) => {
+        let offset = zone[0][1];
+        for (const [from, then] of zone) {
+          if (from > utc) break;
+          offset = then;
+        }
+        return offset;
+      },
+      // `log` goes to the browser's console, line by line.
+      ash_console: (fd, ptr, len) => {
+        lines[fd] += text(ptr, len);
+        for (let i; (i = lines[fd].indexOf("\n")) >= 0; lines[fd] = lines[fd].slice(i + 1)) {
+          const line = lines[fd].slice(0, i);
+          if (fd === 2) lastError = line;
+          (fd === 2 ? console.error : console.log)(line);
+        }
+      },
+    };
+    // Anything else (e.g. remote tables) only exists on the server.
+    const imports = {
+      env: new Proxy(env, {
+        get: (known, name) =>
+          known[name] ??
+          (() => {
+            throw new Error(`ash: ${String(name)} is not available in the browser`);
+          }),
+      }),
+    };
+    const response = await fetch(there(`/__ash/islands.wasm?v=${data.ashVersion}`));
+    if (!response.ok) {
+      console.warn("ash: clicks and inputs do not work yet: " + (await response.text()));
+      return;
+    }
+    zone = JSON.parse(data.ashZone ?? response.headers.get("X-Ash-Time-Zone"));
+    const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), imports);
+    memory = instance.exports.memory;
+    // An error in the ash code stops the island: its object may be half
+    // changed, so it shows the message and takes no more clicks or inputs.
+    let broken = false;
+    class Stopped extends Error {}
+    const call = (kind, ...args) => {
+      if (broken) throw new Stopped();
+      began = performance.now();
+      try {
+        return instance.exports[`ash.fn.<island:${kind}:${route.replaceAll(".", "%2E")}>`](...args);
+      } catch (error) {
+        broken = true;
+        const message =
+          lastError.replace(/^ash: /, "") ||
+          (error instanceof RangeError && /call stack/i.test(error.message)
+            ? "error: too many nested calls (does a function call itself without end?)"
+            : "error: " + error.message);
+        popup(message, { stops: true, code: true });
+        throw new Stopped();
+      }
+    };
+    // Clicks and inputs end quietly once the island has stopped.
+    const quietly = (work) => (...args) => {
+      try {
+        return work(...args);
+      } catch (error) {
+        if (!(error instanceof Stopped)) throw error;
+      }
+    };
+    // ---------------------------------------------- tables of the visitor
+
+    const rowsOf = {
+      put: (all) => new Uint8Array(memory.buffer, instance.exports.ash_table_space(all.length), all.length).set(all),
+      // The rows for the server, as they were at its last answer.
+      send: () =>
+        tables.names.map((name) => {
+          rowsOf.put(encoder.encode(name));
+          const size = instance.exports.ash_table_log();
+          return [name, toBase64(bytes(instance.exports.ash_table_place(), size))];
+        }),
+      take: (name, records, answer) => {
+        const start = encoder.encode(name);
+        const all = new Uint8Array(start.length + records.length);
+        all.set(start);
+        all.set(records, start.length);
+        rowsOf.put(all);
+        instance.exports.ash_table_take_over(start.length, answer ? 1 : 0);
+      },
+    };
+    const calls = "ashCalls" in data;
+    const sync = "ashSync" in data;
+    const still = "ashStill" in data;
+    // Making the page needs the server: it gets it from there.
+    const opens = "ashOpens" in data;
+    let page = null;
+    try {
+      if (tables) {
+        instance.exports["ash.tables"]();
+        if (calls || sync || opens) instance.exports.ash_table_note();
+      }
+      if (!opens) page = call(tables ? "create" : "start");
+    } catch (error) {
+      if (error instanceof Stopped) return;
+      throw error;
+    }
+
+    // ------------------------------------------------ what the page shows
+
+    // Region → its comments.
+    let regions = new Map();
+    const findRegions = () => {
+      regions = new Map();
+      const walker = document.createTreeWalker(main, NodeFilter.SHOW_COMMENT);
+      while (walker.nextNode()) {
+        const [, end, id] = /^(\/?)ash (\d+):/.exec(walker.currentNode.data) ?? [];
+        if (id === undefined) continue;
+        if (end) regions.get(Number(id)).end = walker.currentNode;
+        else regions.set(Number(id), { start: walker.currentNode });
+      }
+    };
+    findRegions();
+    const built = (kind, ...args) => {
+      html = [];
+      call(kind, page, ...args);
+      const template = document.createElement("template");
+      template.innerHTML = html.join("");
+      if ("ashRoot" in data)
+        for (const name of ["href", "src", "data-image"])
+          for (const node of template.content.querySelectorAll(`[${name}^="/"]`)) node.setAttribute(name, there(node.getAttribute(name)));
+      return [...document.importNode(template.content, true).childNodes];
+    };
+    const whole = () => {
+      morph(main, [...main.childNodes], built("render"), null);
+      findRegions();
+    };
+    const update = (which) => {
+      if (which === null || which.some((id) => !regions.has(id))) whole();
+      else {
+        for (const id of new Set(which)) {
+          const { start, end } = regions.get(id);
+          const wanted = built("region", id, Number(start.data.split(":")[1]));
+          // The number of actions in it has changed: all after it have
+          // other numbers now.
+          if (wanted.pop().data !== end.data) {
+            whole();
+            break;
+          }
+          const now = [];
+          for (let node = start.nextSibling; node !== end; node = node.nextSibling) now.push(node);
+          morph(start.parentNode, now, wanted, end);
+        }
+      }
+      const head = main.querySelector(":scope > template[data-ash-head]");
+      if (head?.dataset.title !== undefined) document.title = head.dataset.title;
+    };
+    // An own building block changes only itself: the region it stands in.
+    const regionOf = (target) => {
+      if (!target?.closest(".ash-part")) return null;
+      for (const [id, { start, end }] of regions) {
+        const after = start.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
+        if (after && end.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING) return [id];
+      }
+      return null;
+    };
+    const leave = () => {
+      if (goal === null) return false;
+      const to = goal;
+      goal = null;
+      // What was changed has to be kept first.
+      if (tables) tables.save().then(() => location.assign(to));
+      else location.assign(to);
+      return true;
+    };
+
+    // ---------------------------------------------------------- the server
+
+    const rows = numbers(data.ashRows ?? "");
+    // One call after the other. What is clicked and typed meanwhile waits,
+    // too: it may mean something else in the new state.
+    let queue = Promise.resolve();
+    let busy = 0;
+    const later = (work) => {
+      busy++;
+      queue = queue.then(work).finally(() => busy--);
+    };
+    // Inputs whose typed text waits for its turn.
+    const waiting = new Set();
+    const onServer = (kind, target) =>
+      later(async () => {
+        waiting.delete(target);
+        if (broken || (target && !main.contains(target))) return;
+        const event = { act: () => ["act", idOf(target), ""], submit: () => ["act", idOf(target, kind), ""], bind: () => ["bind", idOf(target), typed(target)] }[kind]?.() ?? [kind, 0, ""];
+        const body = JSON.stringify({
+          page: data.ashPage,
+          token: kind === "open" ? "" : token,
+          events: [...events.map((e) => e.event), event],
+          ...(tables && { tables: rowsOf.send(), version: data.ashVersion }),
+        });
+        const headers = { "X-Ash-Client": client, ...(kind === "refresh" && { "X-Ash-Live": "1" }) };
+        let response, answer;
+        try {
+          response = await fetch("/__ash/call", { method: "POST", headers, body });
+          answer = await response.text();
+        } catch (error) {
+          // Nobody asked for the rows that are only read again.
+          if (kind === "refresh") return console.error("ash: " + error.message);
+          return popup("The server cannot be reached: " + error.message);
+        }
+        if (!response.ok) {
+          // The website is another one by now.
+          if (response.status === 409) return location.reload();
+          // The server's object is thrown away, the island goes on with its own.
+          if (response.headers.get("X-Ash-Error") === "code") return popup(answer, { code: "ashDevelopment" in data });
+          return popup(answer);
+        }
+        const language = response.headers.get("X-Ash-Language");
+        if (language) document.documentElement.lang = language;
+        goal = response.headers.get("X-Ash-Go");
+        if (tables) {
+          const [state, more] = answer.split("\n");
+          answer = state;
+          const { tables: changed, failed } = JSON.parse(more);
+          // The own changes since the last answer are done again in these.
+          const changes = new Map(changed);
+          for (const name of tables.names) rowsOf.take(name, fromBase64(changes.get(name) ?? ""), true);
+          tables.save();
+          if (failed) popup(failed);
+        }
+        if (leave()) return;
+        const before = events.length;
+        events = [];
+        token = answer;
+        input = stateOf(token);
+        at = 0;
+        quietly(() => {
+          const old = page;
+          page = call("start");
+          if (old !== null) call("free", old);
+          const changed = response.headers.get("X-Ash-Touched");
+          const own = !target ? [] : changed === null ? regionOf(target) : numbers(changed);
+          renew(kind, target, () => update(own && !before && !language ? [...own, ...rows] : null));
+        })();
+      });
+    refresh = () => onServer(opens && still ? "open" : "refresh");
+    if (late) refresh();
+    // Keeps what happened here for the server, should it be needed.
+    const remember = (event, target) => {
+      if (!calls) return;
+      const last = events.at(-1);
+      // Typing on in the same input: only the last text counts, unless a
+      // method runs after each of them.
+      if (event[0] === "bind" && last?.target === target && !("ashChange" in target.dataset)) last.event = event;
+      else events.push({ event, target });
+      if (events.length >= 200) onServer("keep");
+    };
+
+    // -------------------------------------------------- clicks and inputs
+
+    const idOf = (target, kind) => Number(kind === "submit" ? target.dataset.ashSubmit : (target.dataset.ashAction ?? target.dataset.ashInput));
+    const typed = (target) => (target.type === "checkbox" ? String(target.checked) : target.value);
+    // After Enter the input shows what its field holds now (usually nothing
+    // any more), although it still has the cursor.
+    const renew = (kind, target, work) => {
+      if (kind === "submit" && !waiting.has(target)) renewed = target;
+      work();
+      renewed = null;
+    };
+    const here = quietly((kind, target) => {
+      const asked = kind;
+      if (broken || !main.contains(target)) return;
+      const id = idOf(target, kind);
+      const text = kind === "bind" ? typed(target) : "";
+      if (kind === "bind") {
+        input = asText(text);
+        at = 0;
+      } else kind = "act";
+      touched = null;
+      everything = false;
+      remember([kind, id, text], kind === "bind" ? target : null);
+      call(kind, page, id);
+      if (tables) {
+        tables.save();
+        // It may show rows that are others now.
+        if (goal === null) call("refresh", page);
+      }
+      if (leave()) return;
+      const changed = touched ?? regionOf(target);
+      renew(asked, target, () => update(everything || !changed ? null : [...changed, ...(tables ? rows : [])]));
+    });
+    const run = (kind, target) => {
+      if (sync || "ashServer" in target.dataset) onServer(kind, target);
+      else if (busy) later(() => here(kind, target));
+      else here(kind, target);
+    };
+    main.addEventListener("click", (event) => {
+      const target = event.target.closest("[data-ash-action]");
+      if (!target) return;
+      // In a row with `press`, what can be clicked itself does only that.
+      // Marking a text is no click, either.
+      const row = target.tagName === "TR";
+      if (row && (event.target.closest("a, label, input, select, button") || String(getSelection()))) return;
+      run("act", target);
+    });
+    // Enter in an input with `submit`.
+    main.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      const target = event.target.closest("[data-ash-submit]");
+      if (target) run("submit", target);
+      if (event.target.matches("tr[data-ash-action]")) run("act", event.target);
+    });
+    pictures();
+    main.addEventListener("input", (event) => {
+      const target = event.target.closest("[data-ash-input]");
+      if (!target) return;
+      const server = sync || ("ashChange" in target.dataset && "ashServer" in target.dataset);
+      if (!server && !busy) return here("bind", target);
+      // What is typed until its turn comes goes there together; a click after
+      // it always finds the text.
+      if (waiting.has(target)) return;
+      waiting.add(target);
+      if (server) onServer("bind", target);
+      else
+        later(() => {
+          waiting.delete(target);
+          here("bind", target);
+        });
+    });
+    if (tables) {
+      // Another tab has changed something.
+      tables.listen((name, records) => {
+        rowsOf.take(name, records, false);
+        if (page === null || broken) return;
+        if (sync) return refresh();
+        quietly(() => {
+          if (still && !opens) {
+            const old = page;
+            page = call("create");
+            call("free", old);
+            if (!leave()) whole();
+          } else {
+            call("refresh", page);
+            update(rows.length ? rows : null);
+          }
+          tables.save();
+        })();
+      });
+      if (opens) {
+        onServer("open");
+        await queue;
+      } else {
+        tables.save();
+        if (leave()) return new Promise(() => {});
+        whole();
+      }
+    }
+  }
+
+  // The tables of the visitor in the browser's database: one after the other,
+  // all records that the WebAssembly code gave (its log, see `tables.rs`).
+  async function openTables(names) {
+    // Websites in folders of the same address do not share their tables.
+    const place = new URL(data.ashRoot ?? "/", location.href).pathname;
+    const title = `ash ${data.ashName} ${place}`;
+    const asked = (request) =>
+      new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    const lost = (error) =>
+      popup(
+        said({
+          en: "Your changes cannot be kept in this browser: ",
+          de: "Deine Änderungen können in diesem Browser nicht gespeichert werden: ",
+          fr: "Vos modifications ne peuvent pas être enregistrées dans ce navigateur : ",
+          es: "Tus cambios no se pueden guardar en este navegador: ",
+          nl: "Je wijzigingen kunnen in deze browser niet worden bewaard: ",
+        }) + error.message,
+      );
+    let database = null;
+    const logs = new Map(names.map((name) => [name, []]));
+    try {
+      const request = indexedDB.open(title, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("log", { autoIncrement: true }).createIndex("table", "table");
+      database = await asked(request);
+      const store = database.transaction("log").objectStore("log").index("table");
+      for (const name of names) {
+        const entries = await asked(store.getAll(name));
+        // One that is whole replaces all before it.
+        const from = entries.findLastIndex((entry) => entry.whole);
+        logs.set(name, entries.slice(Math.max(0, from)).map((entry) => entry.records));
+      }
+    } catch (error) {
+      lost(error);
+    }
+    // Other tabs of this website.
+    const channel = new BroadcastChannel(title);
+    let hear = null;
+    const heard = [];
+    channel.onmessage = ({ data: { version, name, records } }) => {
+      // They have loaded a newer version of the website.
+      if (version !== data.ashVersion) return location.reload();
+      if (hear) hear(name, records);
+      else heard.push([name, records]);
+    };
+    // Back from another page, it has missed what happened meanwhile.
+    addEventListener("pageshow", (event) => event.persisted && location.reload());
+    let open = [];
+    let saved = Promise.resolve();
+    // In one step, so that nothing is lost if the page is left right after.
+    const write = (changes) =>
+      new Promise((resolve, reject) => {
+        const transaction = database.transaction("log", "readwrite");
+        const replaced = [];
+        // Only what is safely stored may replace something.
+        transaction.oncomplete = () => {
+          for (const [name, before] of replaced) tidy(name, before);
+          resolve();
+        };
+        transaction.onabort = () => reject(transaction.error);
+        const store = transaction.objectStore("log");
+        for (const { name, records, whole } of changes) {
+          const added = store.add({ table: name, records, whole });
+          if (whole) added.onsuccess = () => replaced.push([name, added.result]);
+        }
+        transaction.commit?.();
+      });
+    // Takes away what a whole one has replaced.
+    const tidy = (name, before) => {
+      const store = database.transaction("log", "readwrite").objectStore("log");
+      const keys = store.index("table").getAllKeys(name);
+      keys.onsuccess = () => keys.result.filter((key) => key < before).forEach((key) => store.delete(key));
+    };
+    return {
+      names,
+      rows: (name) => {
+        const parts = logs.get(name) ?? [];
+        const all = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+        let at = 0;
+        for (const part of parts) all.set(part, at), (at += part.length);
+        logs.set(name, [all]);
+        return all;
+      },
+      keep: (name, records, whole) => open.push({ name, records, whole }),
+      // Ends when everything so far is kept.
+      save: () => {
+        const changes = open;
+        open = [];
+        if (!changes.length) return saved;
+        if (database) {
+          const written = write(changes);
+          saved = saved.then(() => written).catch(lost);
+        }
+        for (const { name, records, whole } of changes) if (!whole) channel.postMessage({ version: data.ashVersion, name, records });
+        return saved;
+      },
+      listen: (work) => {
+        hear = work;
+        for (const one of heard) hear(...one);
+      },
+    };
+  }
+
+  function toBase64(bytes) {
+    let text = "";
+    for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return btoa(text);
+  }
+
+  function fromBase64(text) {
+    return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  }
+
+  // One of these texts, in the language of the page.
+  function said(texts) {
+    return texts[(document.documentElement.lang || navigator.language).slice(0, 2)] ?? texts.en;
+  }
+
+  // The place of the visitor's language, as in `pick.rs`.
+  function pick(codes) {
+    const own = document.documentElement.lang;
+    const base = (code) => code.toLowerCase().split("-")[0];
+    for (const wanted of own ? [own] : navigator.languages) {
+      const same = codes.findIndex((code) => code.toLowerCase() === wanted.toLowerCase());
+      const place = same < 0 ? codes.findIndex((code) => base(code) === base(wanted)) : same;
+      if (place >= 0) return place;
+    }
+    return 0;
+  }
+
+  // As files, a website can lie in any folder: its addresses are seen from
+  // the page. The same as `Place::address` in `export.rs`.
+  function there(address) {
+    if (!("ashRoot" in data) || !/^\/(?!\/)/.test(address)) return address;
+    if (address.startsWith("/__ash/")) return data.ashRoot + address.slice(1);
+    const [, path, rest] = /^\/([^?#]*)(.*)$/s.exec(address);
+    const last = path.split("/").pop();
+    return data.ashHome + path + (last && !last.includes(".") ? "/" : "") + rest;
+  }
+
+  function numbers(text) {
+    return text.split(",").filter(Boolean).map(Number);
+  }
+
+  // A message over the page, for errors that the ash code does not handle.
+  // `stops`: the island cannot go on, only loading the page again helps.
+  // `code`: an error of the program, shown as in the terminal.
+  function popup(message, { stops = false, code = false } = {}) {
+    console.error("ash: " + message);
+    document.querySelector(".ash-problem")?.remove();
+    const words = {
+      de: ["Etwas ist schiefgelaufen", "Seite neu laden"],
+      fr: ["Une erreur s'est produite", "Recharger la page"],
+      es: ["Algo ha salido mal", "Volver a cargar"],
+      nl: ["Er ging iets mis", "Pagina opnieuw laden"],
+    };
+    const language = (document.documentElement.lang || navigator.language).slice(0, 2);
+    const [title, reload] = words[language] ?? ["Something went wrong", "Reload page"];
+    const make = (tag, name, text = "") => {
+      const node = document.createElement(tag);
+      node.className = name;
+      node.textContent = text;
+      return node;
+    };
+    const box = make("dialog", "ash-problem");
+    box.setAttribute("role", "alertdialog");
+    const head = make("h2", "ash-problem-title", title);
+    head.id = "ash-problem-title";
+    const about = make(code ? "pre" : "p", "ash-problem-text", message);
+    about.id = "ash-problem-text";
+    box.setAttribute("aria-labelledby", head.id);
+    box.setAttribute("aria-describedby", about.id);
+    const button = make("button", "ash-button ash-button-emphasized", stops ? reload : "OK");
+    button.type = "button";
+    button.addEventListener("click", () => (stops ? location.reload() : box.close()));
+    const sign = make("div", "ash-problem-sign", "!");
+    sign.setAttribute("aria-hidden", "true");
+    box.append(sign, head, about, button);
+    // Escape closes it, unless the page is of no use behind it.
+    box.addEventListener("cancel", (event) => stops && event.preventDefault());
+    box.addEventListener("close", () => (stops ? box.showModal() : box.remove()));
+    document.body.append(box);
+    box.showModal();
+    button.focus();
+    if (stops) main.setAttribute("data-ash-stopped", "");
+  }
+
+  // The options of a `Select` with pictures. Browsers only show their texts,
+  // so the opened list is drawn here; the select itself keeps the focus, the
+  // value and its name for screen readers. Where there is no mouse, the list
+  // of the phone is the better one.
+  function pictures() {
+    let open = null;
+    const close = () => {
+      open?.list.remove();
+      open = null;
+    };
+    const mark = (at) => {
+      open.at = (at + open.rows.length) % open.rows.length;
+      open.rows.forEach((row, i) => row.toggleAttribute("data-marked", i === open.at));
+      open.rows[open.at].scrollIntoView({ block: "nearest" });
+    };
+    const choose = (at) => {
+      const { select, options } = open;
+      close();
+      if (select.value === options[at].value) return;
+      select.value = options[at].value;
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const show = (select) => {
+      const options = [...select.options].filter((option) => !option.disabled);
+      if (!options.length) return;
+      const list = document.createElement("div");
+      list.className = "ash-options";
+      list.setAttribute("aria-hidden", "true");
+      const rows = options.map((option, i) => {
+        const row = document.createElement("div");
+        const image = document.createElement("img");
+        image.src = option.dataset.image;
+        image.alt = "";
+        row.append(image, option.textContent);
+        row.toggleAttribute("data-chosen", option.selected);
+        row.addEventListener("mousemove", () => open && open.at !== i && mark(i));
+        row.addEventListener("click", () => choose(i));
+        return row;
+      });
+      list.append(...rows);
+      // Pressing in it does not take the focus.
+      list.addEventListener("mousedown", (event) => event.preventDefault());
+      document.body.append(list);
+      const place = select.getBoundingClientRect();
+      const below = innerHeight - place.bottom - 8;
+      const up = below < list.offsetHeight && place.top > below;
+      list.style.maxHeight = `${(up ? place.top : innerHeight - place.bottom) - 12}px`;
+      list.style.minWidth = `${place.width}px`;
+      list.style.left = `${Math.max(4, Math.min(place.left, innerWidth - Math.max(list.offsetWidth, place.width) - 4))}px`;
+      list.style.top = up ? `${place.top - list.offsetHeight - 4}px` : `${place.bottom + 4}px`;
+      open = { select, list, rows, options, at: -1 };
+      mark(Math.max(0, options.findIndex((option) => option.selected)));
+    };
+    const of = (event) => {
+      const select = event.target.closest?.("select");
+      return select?.querySelector("option[data-image]") && matchMedia("(hover: hover)").matches ? select : null;
+    };
+    main.addEventListener("mousedown", (event) => {
+      const select = of(event);
+      if (!select || event.button) return;
+      event.preventDefault();
+      select.focus();
+      if (open) close();
+      else show(select);
+    });
+    main.addEventListener(
+      "keydown",
+      (event) => {
+        const select = of(event);
+        if (!select) return;
+        const { key } = event;
+        const last = open && open.rows.length - 1;
+        if (!open) {
+          if (key !== " " && key !== "Enter" && key !== "F4" && !(event.altKey && key.startsWith("Arrow"))) return;
+          show(select);
+        } else if (key === "Escape" || key === "Tab") {
+          close();
+          if (key === "Tab") return;
+        } else if (key === "Enter" || key === " ") choose(open.at);
+        else if (key === "ArrowDown") mark(Math.min(open.at + 1, last));
+        else if (key === "ArrowUp") mark(Math.max(open.at - 1, 0));
+        else if (key === "Home") mark(0);
+        else if (key === "End") mark(last);
+        else if (key.length === 1) {
+          const starts = (i) => open.options[i % (last + 1)].textContent.trim().toLowerCase().startsWith(key.toLowerCase());
+          for (let i = open.at + 1; i <= open.at + last + 1; i++) if (starts(i)) { mark(i); break; }
+        } else return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true,
+    );
+    main.addEventListener("focusout", close);
+    addEventListener("resize", close);
+    document.addEventListener("scroll", (event) => open && !open.list.contains(event.target) && close(), true);
+  }
+
+  // Makes the nodes `before` in `parent` like the nodes `after`, touching
+  // only what differs. New ones go before `end` (null: to the end).
+  function morph(parent, before, after, end) {
+    after.forEach((wanted, i) => {
+      const node = before[i];
+      if (!node) return parent.insertBefore(wanted, end);
+      if (node.nodeType !== wanted.nodeType || node.nodeName !== wanted.nodeName) return parent.replaceChild(wanted, node);
+      if (node.nodeType !== Node.ELEMENT_NODE) {
+        if (node.data !== wanted.data) node.data = wanted.data;
+        return;
+      }
+      for (const { name } of [...node.attributes]) if (!wanted.hasAttribute(name)) node.removeAttribute(name);
+      for (const { name, value } of [...wanted.attributes]) if (node.getAttribute(name) !== value) node.setAttribute(name, value);
+      if (node.tagName === "INPUT" && wanted.hasAttribute("value")) {
+        const value = wanted.getAttribute("value") ?? "";
+        if (node.value !== value && (document.activeElement !== node || renewed === node)) node.value = value;
+      }
+      if (node.type === "checkbox") node.checked = wanted.hasAttribute("checked");
+      morph(node, [...node.childNodes], [...wanted.childNodes], null);
+      if (node.tagName === "SELECT") {
+        const chosen = [...node.options].findIndex((option) => option.hasAttribute("selected"));
+        if (node.selectedIndex !== chosen) node.selectedIndex = chosen;
+      }
+    });
+    for (const node of before.slice(after.length)) parent.removeChild(node);
+  }
+})();
+</script>
+</body>
+</html>
