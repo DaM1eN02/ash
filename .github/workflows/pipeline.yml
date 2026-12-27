@@ -1,0 +1,271 @@
+# Tests ash on Windows, macOS and Linux, and publishes its versions here.
+#
+# - Every night, if something has changed since the last run without mistakes.
+# - By hand: Actions, Pipeline, Run workflow.
+# - A new version: started by a tag like v0.4.0 in the repository with the
+#   source code. It is only published if every test on every system is fine.
+#
+# The steps themselves are in `scripts/pipeline.sh` there; this file is a copy
+# of `install/pipeline.yml`. It needs the secret SOURCE_TOKEN: a fine-grained
+# token with "Contents: Read-only" for the repositories with the source code.
+name: Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "What to test: a branch, a tag or a commit"
+        default: main
+  schedule:
+    - cron: "17 2 * * *"
+  repository_dispatch:
+    types: [release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'repository_dispatch' }}
+
+env:
+  SOURCE: ${{ github.repository_owner }}/ash-lang
+  EXTENSION: ${{ github.repository_owner }}/ash-vscode
+  TARGET: ${{ github.repository }}
+  OWNER: ${{ github.repository_owner }}
+  OWNER_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+  # Empty if nothing is to be published.
+  TAG: ${{ github.event.client_payload.tag }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+      key: ${{ steps.source.outputs.key }}
+      needed: ${{ github.event_name != 'schedule' || steps.tested.outputs.cache-hit != 'true' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SOURCE }}
+          ref: ${{ github.event.client_payload.tag || inputs.ref || 'main' }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.EXTENSION }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+          path: ash-vscode
+      # All jobs take exactly this commit, even if a newer one comes meanwhile.
+      - id: source
+        run: |
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "key=tested-$(git rev-parse HEAD)-$(git -C ash-vscode rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          path: public
+      - name: This file is the newest one
+        run: |
+          if ! diff install/pipeline.yml public/.github/workflows/pipeline.yml; then
+            echo "::error::.github/workflows/pipeline.yml here is not the newest one: copy install/pipeline.yml from the source code into it"
+            exit 1
+          fi
+      - id: tested
+        uses: actions/cache/restore@v4
+        with:
+          path: tested
+          key: ${{ steps.source.outputs.key }}
+          lookup-only: true
+      - name: Draft of the release
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/pipeline.sh draft
+
+  parts:
+    needs: prepare
+    if: needs.prepare.outputs.needed == 'true'
+    # An old one: C code built with a newer system asks for its functions.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SOURCE }}
+          ref: ${{ needs.prepare.outputs.commit }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - run: bash scripts/pipeline.sh rust x86_64-unknown-linux-musl x86_64-pc-windows-gnullvm
+      - run: bash scripts/pipeline.sh parts
+      # The other jobs get it through the cache. Only finished programs may go
+      # there, never source code: everybody can read it.
+      - uses: actions/cache/save@v4
+        with:
+          path: parts
+          key: parts-${{ github.run_id }}
+          enableCrossOsArchive: true
+
+  build:
+    needs: [prepare, parts]
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      NAME: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Ubuntu: programs also run on newer systems, not on older.
+          - { name: ash-linux-x64, runner: ubuntu-22.04, llvm: llvm_linux }
+          - { name: ash-linux-arm64, runner: ubuntu-22.04-arm, llvm: llvm_linux }
+          - { name: ash-macos-arm64, runner: macos-15, llvm: llvm_macos_arm64 }
+          - { name: ash-macos-x64, runner: macos-15-intel, llvm: llvm_macos_x64 }
+          - { name: ash-windows-x64, runner: windows-2022, llvm: llvm_windows }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SOURCE }}
+          ref: ${{ needs.prepare.outputs.commit }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - run: bash scripts/pipeline.sh rust
+      - name: LLVM
+        run: bash scripts/pipeline.sh ${{ matrix.llvm }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: parts
+          key: parts-${{ github.run_id }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - id: build
+        name: Build
+        run: bash scripts/pipeline.sh build
+      # The steps from here on also run if one before found a mistake: one run
+      # shows all of them.
+      - name: Test
+        run: bash scripts/pipeline.sh test_all
+      - id: pack
+        name: Pack
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: bash scripts/pipeline.sh pack
+      - name: Only libraries that every computer has
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        run: bash scripts/pipeline.sh libraries
+      - name: Install it like a user
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        run: bash scripts/pipeline.sh install_it
+      - name: Try the window
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.os == 'Windows' }}
+        run: bash scripts/pipeline.sh window
+      # For the computer with an ARM processor, and for the extension.
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' && runner.os == 'Windows' }}
+        with:
+          path: windows
+          key: windows-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' && matrix.name == 'ash-linux-x64' }}
+        with:
+          path: ash-linux-x64.tar.gz
+          key: linux-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Add it to the draft
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/pipeline.sh upload
+
+  # There is no LLVM 18 for Windows on ARM. These computers also run programs
+  # for x64, and so does ash: it is installed and tried here.
+  windows-arm:
+    needs: [prepare, build]
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SOURCE }}
+          ref: ${{ needs.prepare.outputs.commit }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: windows
+          key: windows-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: windows-${{ github.run_id }}-
+          fail-on-cache-miss: true
+      - run: bash scripts/pipeline.sh windows_arm
+
+  extension:
+    needs: [prepare, build]
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SOURCE }}
+          ref: ${{ needs.prepare.outputs.commit }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.EXTENSION }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+          path: ash-vscode
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/cache/restore@v4
+        with:
+          path: ash-linux-x64.tar.gz
+          key: linux-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: linux-${{ github.run_id }}-
+          fail-on-cache-miss: true
+      - run: bash scripts/pipeline.sh extension
+
+  # Everything was fine: the next night has nothing to do.
+  tested:
+    needs: [prepare, build, windows-arm, extension]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo fine > tested
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: tested
+          key: ${{ needs.prepare.outputs.key }}
+
+  publish:
+    needs: [prepare, build, windows-arm, extension]
+    if: github.event_name == 'repository_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SOURCE }}
+          ref: ${{ needs.prepare.outputs.commit }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+      - run: bash scripts/pipeline.sh publish
+      - run: bash scripts/pipeline.sh documentation
